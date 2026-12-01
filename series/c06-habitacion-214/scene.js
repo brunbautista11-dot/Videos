@@ -49,7 +49,7 @@ box(CO, .1, 2.8, 17, paperDM, -1.2, 1.4, -6, 2); box(CO, .1, 2.8, 7.9, paperDM, 
 box(CO, 2.4, .1, 17, mat(0x8a8274), 0, 2.8, -6, 0); box(CO, 2.4, 2.8, .1, paperDM, 0, 1.4, -14.4, 2); box(CO, 2.4, 2.8, .1, paperDM, 0, 1.4, 2.4, 2);
 for (const [s, z, n] of [[-1, -2, '209'], [1, -3, '210'], [-1, -5, '211'], [1, -6, '212'], [-1, -8, '213'], [-1, -11, '215'], [1, -12, '216']]) { const d = add(CO, new THREE.PlaneGeometry(.9, 2.1), new THREE.MeshLambertMaterial({ map: T.door }), s * 1.14, 1.05, z, 0); d.rotation.y = -s * PI / 2; const p = add(CO, new THREE.PlaneGeometry(.2, .1), basic(0xffffff, { map: T.num(n) }), s * 1.13, 1.65, z, 0); p.rotation.y = -s * PI / 2 }
 const D214 = grp(CO); D214.position.set(1.2, 0, -8.55); { const d = add(D214, new THREE.PlaneGeometry(.9, 2.1), new THREE.MeshLambertMaterial({ map: T.door, side: THREE.DoubleSide }), 0, 1.05, -.45, 0); d.rotation.y = -PI / 2; const p = add(D214, new THREE.PlaneGeometry(.2, .1), basic(0xffffff, { map: T.num('214') }), -.01, 1.65, -.45, 0); p.rotation.y = -PI / 2 } D214.rotation.y = -.6;
-const d214L = new THREE.PointLight(0x9ab8ff, 0, 4, 1.3); d214L.position.set(1.9, 1.2, -9); CO.add(d214L); const d214G = glowSprite(CO, 0x9ab8ff, 1.8, 1.6, 1.1, -9);
+const d214L = new THREE.PointLight(0xffc890, 0, 5, 1.2); d214L.position.set(1.9, 1.2, -9); CO.add(d214L); const d214G = glowSprite(CO, 0xb8c8ff, 2.2, 1.45, 1.1, -9);
 { const f = add(CO, new THREE.PlaneGeometry(1.6, 2.8), new THREE.MeshLambertMaterial({ color: 0x3a3a44 }), 2.0, 1.4, -9.0, 0); f.rotation.y = -PI / 2 }
 const plM = new THREE.MeshPhongMaterial({ color: 0xd8e0e0, transparent: true, opacity: .28, side: THREE.DoubleSide, shininess: 80, depthWrite: false });
 for (const [x, z] of [[-.5, -3.6], [.6, -6.8]]) { const p = add(CO, new THREE.PlaneGeometry(1.4, 2.6), plM, x, 1.4, z, 0); p.rotation.y = .1 }
@@ -60,7 +60,7 @@ const coL = new THREE.PointLight(0xd8e0c0, 0, 7, 1.3); coL.position.set(0, 2.6, 
 const RM = grp(scene); RM.position.set(80, 0, 0);
 { const f = add(RM, new THREE.PlaneGeometry(4.4, 5.4), new THREE.MeshLambertMaterial({ map: T.carpetD }), 0, 0, -.5, 2); f.rotation.x = -PI / 2 }
 box(RM, .1, 2.8, 5.4, paperDM, -2.2, 1.4, -.5, 2); box(RM, .1, 2.8, 5.4, paperDM, 2.2, 1.4, -.5, 2); box(RM, 4.4, 2.8, .1, paperDM, 0, 1.4, -3.2, 2); box(RM, 4.4, .1, 5.4, mat(0x8a8274), 0, 2.8, -.5, 0); box(RM, 4.4, 2.8, .1, paperDM, 0, 1.4, 2.2, 2);
-const bed = grp(RM); bed.position.set(1.2, 0, -.4); box(bed, 1.5, .45, 2.1, woodM, 0, .23, 0, 3); box(bed, 1.45, .14, 2.0, mat(0xe8e2d8), 0, .52, 0, 3); box(bed, 1.5, 1.0, .1, woodM, 0, .6, -1.05, 1); box(bed, .5, .12, .3, mat(0xf2eee6), -.35, .64, -.75, 1); box(bed, .5, .12, .3, mat(0xf2eee6), .35, .64, -.75, 1);
+const bed = grp(RM); bed.position.set(1.2, 0, -.4); box(bed, 1.5, .45, 2.1, woodM, 0, .23, 0, 3); box(bed, 1.45, .14, 2.0, mat(0xe8e2d8), 0, .52, 0, 3); box(bed, 1.5, .55, .1, woodM, 0, .4, -1.05, 1); box(bed, .5, .12, .3, mat(0xf2eee6), -.35, .64, -.75, 1); box(bed, .5, .12, .3, mat(0xf2eee6), .35, .64, -.75, 1);
 const chair = grp(RM); chair.position.set(-.8, 0, -1.0); box(chair, .9, .45, .8, mat(0x5a2a30), 0, .23, 0, 3); box(chair, .9, .55, .2, mat(0x5a2a30), 0, .72, .35, 1); for (const s of [-1, 1]) box(chair, .15, .3, .8, mat(0x5a2a30), s * .45, .55, 0, 1);
 box(RM, 1.2, .8, .5, woodM, -.8, .4, -2.9, 3); box(RM, .7, .55, .45, mat(0x2a2a2a), -.8, 1.08, -2.85, 1); add(RM, new THREE.PlaneGeometry(.58, .44), new THREE.MeshBasicMaterial({ map: TV }), -.8, 1.08, -2.62, 0);
 const tvL = new THREE.PointLight(0xb8c8ff, 0, 6, 1.2); tvL.position.set(-.8, 1.1, -2.2); RM.add(tvL); const tvG = glowSprite(RM, 0xb8c8ff, 1.6, -.8, 1.08, -2.5);
@@ -86,7 +86,7 @@ function env(o) {
   const fl = o.flick && hash(Math.floor(t * 14)) < .35 ? .15 : 1;
   LI(lampL, (o.lamp ?? 0) * 3 * fl); lampGl.material.opacity = (o.lamp ?? 0) * fl; LI(deskL, (o.desk ?? 0) * 2 * fl); LI(chand, (o.chand ?? 0) * 3 * fl);
   const rg = o.ring ? (Math.floor(t * 4) % 2) : 0; phLamp.material.opacity = o.ringR ? rg : 0; ph2Lamp.material.opacity = o.ring2 ? rg : 0;
-  LI(coL, (o.co ?? 0) * 2.5 * (hash(Math.floor(t * 9)) < .2 ? .2 : 1)); coB.material.opacity = o.co ?? 0; LI(d214L, (o.co ?? 0) * 1.5); d214G.material.opacity = (o.co ?? 0) * (.25 + .15 * hash(Math.floor(t * 20)));
+  LI(coL, (o.co ?? 0) * 2.5 * (hash(Math.floor(t * 9)) < .2 ? .2 : 1)); coB.material.opacity = o.co ?? 0; LI(d214L, (o.co ?? 0) * 4); d214G.material.opacity = (o.co ?? 0) * (.6 + .25 * hash(Math.floor(t * 20)));
   STEPS.forEach((s, i) => s.visible = i < (o.steps ?? 0));
   const tvv = o.tv ?? 0; LI(tvL, tvv * (1.6 + .8 * hash(Math.floor(t * 20)))); tvG.material.opacity = tvv * .5; if (tvv) drawTV(t); LI(rmL, o.rm ?? 0);
   LI(stL, (o.st ?? 0) * 2.5 * fl); exG.material.opacity = (o.st ?? 0) > 0 ? .8 : 0; LI(sunL, day * 2.2);
@@ -125,7 +125,7 @@ function P2(t) {
   if (stairs) { const z = lerp(-4.0, .9, ramp(t, 0, M.corr)); c = { p: [120, stairY(z), z], yaw: 0, pitch: .3, fov: 60 } }
   else if (!room) { K2 = K2 || path([[M.corr, [X, 1.6, 1.6], [X, .3, -6], 62], [Ln.h2.start + 4, [X - .05, 1.6, -.6], [X + .1, .4, -6], 60], [Ln.h2.end - 1.5, [X - .1, 1.6, -5.2], [X + .4, .8, -9.5], 58], [M.door + 1, [X - .2, 1.6, -7.4], [X + 1.2, 1.2, -9.1], 54], [Ln.h3.start + 2.6, [X + .3, 1.6, -8.4], [X + 1.6, 1.2, -9.1], 46]]); c = evalPath(K2, t) }
   else { K2b = K2b || path([[Ln.h3.start + 2.6, [RX + .7, 1.6, 1.8], [RX - .8, 1.1, -2.8], 56], [Ln.y1.start, [RX + .6, 1.6, 1.2], [RX - .8, 1.1, -1.5], 52], [Ln.c1.end, [RX + .5, 1.6, .6], [RX - .8, 1.15, -1.2], 46],
-    [M.ring + .8, [RX + .7, 1.6, .5], [RX + 1.85, .65, -1.8], 46], [Ln.h4.end - 1.5, [RX + 1.0, 1.55, -.3], [RX + 1.85, .62, -1.8], 32], [M.sting - .01, [RX + 1.0, 1.55, -.3], [RX + 1.85, .62, -1.8], 30],
+    [M.ring + .8, [RX + .9, 1.6, -.3], [RX + 1.85, .62, -1.8], 46], [Ln.h4.end - 1.5, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 34], [M.sting - .01, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 32],
     [M.sting + .25, [RX + .5, 1.6, 0], [RX - .8, 1.2, -1.0], 36], [C.dur, [RX + .5, 1.6, 0], [RX - .8, 1.2, -1.0], 32]]); c = evalPath(K2b, t) }
   env({ t, st: stairs ? .6 : 0, co: !stairs && !room ? 1 : 0, steps: Math.floor(ramp(t, Ln.h2.start + 3, Ln.h2.end - 1) * 16), tv: room ? 1 : 0, rm: room ? .6 : 0, ring: t > M.ring, ring2: 1, flash: room ? 0 : 1.6, flick: scare, hemi: .25, exp: 1.45, fogD: room ? .02 : .05 });
   if (room) sraChair(t, t > M.sting ? { hyAbs: 1.25, glow: .9, eye: 1.15, pupil: .4 } : { hyAbs: 0 });
@@ -142,11 +142,11 @@ function P3(t) {
   const O = { tag: .92 }; hideAll(); const scare = t > M.sting && t < M.sting + 1.1;
   const room = t < M.run, runS = t >= M.run && t < M.day, day = t >= M.day && t < M.night, night = t >= M.night, RX = 80;
   let c;
-  if (room) { K3 = K3 || path([[0, [RX + 1.0, 1.55, -.3], [RX + 1.85, .62, -1.8], 34], [Ln.h2.end, [RX + .9, 1.58, -.2], [RX + 1.7, .7, -1.8], 40], [Ln.t2.start + 2, [RX + .7, 1.6, 0], [RX + .2, 1.1, -1.8], 48], [M.turn, [RX + .5, 1.6, .1], [RX - .8, 1.2, -1.0], 40], [M.turn + 1.2, [RX + .3, 1.6, -.2], [RX - .8, 1.25, -1.0], 30], [M.run, [RX + .3, 1.6, -.2], [RX - .8, 1.25, -1.0], 26]]); c = evalPath(K3, t) }
+  if (room) { K3 = K3 || path([[0, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 34], [Ln.h2.end, [RX + 1.0, 1.58, -.4], [RX + 1.7, .7, -1.8], 44], [Ln.t2.start + 2, [RX + .7, 1.6, 0], [RX + .2, 1.1, -1.8], 48], [M.turn, [RX + .5, 1.6, .1], [RX - .8, 1.2, -1.0], 40], [M.turn + 1.2, [RX + .3, 1.6, -.2], [RX - .8, 1.25, -1.0], 30], [M.run, [RX + .3, 1.6, -.2], [RX - .8, 1.25, -1.0], 26]]); c = evalPath(K3, t) }
   else if (runS) { const k = ((t - M.run) / 1.6) % 1, z = lerp(.9, -3.3, k); c = { p: [120, stairY(z), z], yaw: PI, pitch: -.3 + .06 * Math.sin(t * 3), fov: 64 } }
   else if (day) { const k = sr(t, M.day, M.day + 3); c = { p: [119.9, .05, -1.5], yaw: lerp(.25, .05, k), pitch: lerp(.15, .5, sr(t, Ln.g1.start - .8, Ln.g1.start + .6)), fov: 56 } }
-  else { const k = sr(t, M.night, M.night + 5); c = { p: [.1, E, .25 - k * .1], yaw: -.2 + .2 * k, pitch: lerp(-.25, -.45, sr(t, Ln.h5.end, Ln.c2.start)), fov: lerp(52, 40, k) };
-    if (t > M.sting) { const k2 = sr(t, M.sting, M.sting + .25); c = { p: [0, E + .1, .1], yaw: 0, pitch: lerp(-.3, .05, k2), fov: 46 } } }
+  else { const k = sr(t, M.night, M.night + 5); c = { p: [.1, E, .25 - k * .1], yaw: lerp(PI - .75, PI - .45, k) + .5 * sr(t, Ln.h5.end, Ln.c2.start), pitch: lerp(-.25, -.34, sr(t, Ln.h5.end, Ln.c2.start)), fov: lerp(54, 44, k) };
+    if (t > M.sting) { const k2 = sr(t, M.sting, M.sting + .25); c = { p: [0, E + .1, .1], yaw: PI, pitch: lerp(-.3, .08, k2), fov: 48 } } }
   if (room) { env({ t, tv: 1, rm: .6, hemi: .25, exp: 1.45, fogD: .02 }); const tk = sr(t, M.turn, M.turn + 1.6); sraChair(t, { hyAbs: lerp(1.25, PI, tk), glow: .9, eye: 1.15, pupil: .4, smile: t > Ln.c1.start ? .3 : 0 }) }
   else if (runS) env({ t, st: 1, hemi: .25, exp: 1.4, fogD: .05, flick: true });
   else if (day) { env({ t, day: 1, st: .3, hemi: .9, exp: 1.15, fogD: .01 }); pose(ger, { t, x: 120.1, y: 0, z: .8, ry: PI, look: cam.position, talk: talk('g1', t), brow: .4, aL: [-.4, .1], aR: [-.9, .2] }) }

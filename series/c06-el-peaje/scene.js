@@ -90,7 +90,7 @@ const MROAD = add(MC, new THREE.PlaneGeometry(8, 400), new THREE.MeshLambertMate
 for (const s of [-1, 1]) { const f = add(MC, new THREE.PlaneGeometry(200, 400), new THREE.MeshLambertMaterial({ map: T.field }), 1.2 + s * 104, -.04, -150, 2); f.rotation.x = -PI / 2 }
 box(MC, 1.9, .35, .5, inM, .45, .72, -.98, 0); box(MC, 1.9, .06, 1.2, inM, .45, 1.66, -.1, 0); box(MC, 1.9, .06, 1.6, inM, .45, 1.66, 1.2, 0);
 box(MC, 1.9, .08, .08, inM, .45, 1.6, -1.05, 0); for (const x of [-.48, 1.38]) { const p = box(MC, .07, .9, .07, inM, x, 1.2, -1.15, 0); p.rotation.x = -.45; box(MC, .07, .9, .07, inM, x, 1.2, .55, 0); box(MC, .06, .7, 2.6, mat(0x3a3a40), x, .72, .2, 0) }
-box(MC, .55, .5, .12, seatM, .9, 1.05, .35, 0); box(MC, .55, .1, .5, seatM, .9, .7, .1, 0); box(MC, .55, .5, .12, seatM, 0, 1.05, .35, 0);
+box(MC, .55, .5, .12, seatM, .9, 1.05, .35, 0); box(MC, .55, .1, .5, seatM, .9, .7, .1, 0);
 box(MC, 1.8, .4, .55, seatM, .45, .55, 1.2, 0); box(MC, 1.8, .75, .15, seatM, .45, .95, 1.5, 0); box(MC, 1.9, .5, .06, inM, .45, 1.35, 1.65, 0);
 const wheel = add(MC, new THREE.TorusGeometry(.19, .025, 8, 24), mat(0x151515), 0, .85, -.5, 0); wheel.rotation.x = -.35;
 box(MC, .24, .08, .03, mat(0x111111), .45, 1.52, -.95, 0);
@@ -168,8 +168,8 @@ function P3(t) {
   const night = t < M.day, dark = t >= M.dark && t < M.back, day = t >= M.day && t < M.drive, drive = t >= M.drive;
   let c;
   if (night) { K3 = K3 || path([[0, [0, E, -2.2], [-.1, 1.5, -.9], 34], [Ln.h1.end, [0, E, -2.3], [-.1, 1.45, -.9], 40], [M.back, [0, E, -2.3], [-.1, 1.4, -.9], 44], [M.back + 1.5, [0, E, -2.35], [-.6, 1.2, LZ], 54], [M.day, [0, E, -2.35], [-1.2, 1.2, LZ], 56]]); c = evalPath(K3, t) }
-  else if (day) { const k = sr(t, M.day, M.day + 2.5); c = { p: [lerp(0, -.1, k), E, lerp(-2.0, -2.1, k)], yaw: lerp(0, -.15, k), pitch: -.02, fov: lerp(56, 46, sr(t, Ln.r1.start, Ln.r1.end)) } }
-  else { const tk = sr(t, M.turn - .2, M.turn + .9); c = { p: [300 + tk * .15, 1.15, lerp(0, .05, tk)], yaw: lerp(PI, PI + PI * .86, tk), pitch: lerp(-.04, -.12, tk), fov: lerp(62, 46, tk) - (t > M.sting ? 12 * sr(t, M.sting, M.sting + .3) : 0) } }
+  else if (day) { const k = sr(t, M.day, M.day + 2.5); c = { p: [lerp(-.3, -.35, k), E, lerp(-1.6, -1.75, k)], yaw: lerp(PI - .7, PI - .5, k), pitch: .02, fov: lerp(56, 46, sr(t, Ln.r1.start, Ln.r1.end)) } }
+  else { const tk = sr(t, M.turn - .2, M.turn + .9); c = { p: [300 + tk * .05, 1.15, lerp(0, -.3, tk)], yaw: lerp(PI, 2 * PI + .3, tk), pitch: lerp(-.04, .22, tk), fov: lerp(62, 58, tk) - (t > M.sting ? 12 * sr(t, M.sting, M.sting + .3) : 0) } }
   if (night) {
     env({ t, can: dark ? 0 : 1, booth: dark ? 0 : 1, flick: t > M.back && t < M.back + .4, car: dark || t > M.back ? null : { x: CX, win: 1 }, pane: 1, mon: 1, moon: dark ? .05 : .3, hemi: dark ? .05 : .35, exp: dark ? 1.0 : 1.3 });
     if (t < M.back) { toScene(doble); const kn = [3.1, 3.7, 4.3].reduce((a, k) => Math.max(a, win(t, k - .12, k + .12, .1, .12)), 0);
@@ -180,9 +180,9 @@ function P3(t) {
     pose(ramon, { t, x: .6, z: -3.35, y: .2, ry: 0, look: cam.position, talk: talk('r1', t), brow: .3, aL: [-.5, .1], aR: [-.2, .05], smile: t < Ln.r1.start + 3 ? .4 : 0 });
   } else {
     env({ t, day: .75, can: 0, booth: 0, car: null, hemi: .8, moon: 0, exp: 1.15, fogD: .01, sun: 1.4 });
-    LI(mcL, t > M.turn ? .8 : .3); MROAD.material.map.offset.y = -t * 1.2;
+    LI(mcL, t > M.turn ? 2.5 : .3); MROAD.material.map.offset.y = -t * 1.2;
     POSTS.forEach((p, i) => { p.position.z = ((i * 18 + t * 24) % 216) - 200 });
-    pose(dbl2, { t, x: 300.45, y: -.12, z: 1.1, ry: PI, sit: 1, look: t > M.turn ? cam.position : null, hp: t > M.turn ? undefined : .5, glow: t > M.turn + .5 ? .9 : 0, eye: t > M.sting ? 1.2 : 1, pupil: .5, noblink: 1, smile: t > Ln.c1.start ? .35 : 0, aL: [-.6, 0], aR: [-.6, 0] });
+    pose(dbl2, { t, x: 300.4, y: .15, z: 1.15, ry: PI, sit: 1, look: t > M.turn ? cam.position : null, hp: t > M.turn ? undefined : .5, glow: t > M.turn + .5 ? .9 : 0, eye: t > M.sting ? 1.2 : 1, pupil: .5, noblink: 1, smile: t > Ln.c1.start ? .35 : 0, aL: [-.6, 0], aR: [-.6, 0] });
   }
   arms(t, drive ? { wheel: 1 - sr(t, M.turn, M.turn + .5) } : {});
   setCam(c, t, cl(c.fov / 55, .25, 1) * (1 + (scare ? 1.3 : 0)) * (drive ? 1.4 : 1), 0, (scare && t - M.sting < .3) ? 1 : 0);
