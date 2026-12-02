@@ -127,7 +127,7 @@ function P2(t) {
   else { K2b = K2b || path([[Ln.h3.start + 2.6, [RX + .7, 1.6, 1.8], [RX - .8, 1.1, -2.8], 56], [Ln.y1.start, [RX + .6, 1.6, 1.2], [RX - .8, 1.1, -1.5], 52], [Ln.c1.end, [RX + .5, 1.6, .6], [RX - .8, 1.15, -1.2], 46],
     [M.ring + .8, [RX + .9, 1.6, -.3], [RX + 1.85, .62, -1.8], 46], [Ln.h4.end - 1.5, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 34], [M.sting - .01, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 32],
     [M.sting + .25, [RX + .5, 1.6, 0], [RX - .8, 1.2, -1.0], 36], [C.dur, [RX + .5, 1.6, 0], [RX - .8, 1.2, -1.0], 32]]); c = evalPath(K2b, t) }
-  env({ t, st: stairs ? .6 : 0, co: !stairs && !room ? 1 : 0, steps: Math.floor(ramp(t, Ln.h2.start + 3, Ln.h2.end - 1) * 16), tv: room ? 1 : 0, rm: room ? .6 : 0, ring: t > M.ring, ring2: 1, flash: room ? 0 : 1.6, flick: scare, hemi: .25, exp: 1.45, fogD: room ? .02 : .05 });
+  env({ t, st: stairs ? .6 : 0, co: !stairs && !room ? 1 : 0, steps: Math.floor(ramp(t, Ln.h2.start + 3, Ln.h2.end - 1) * 16), tv: room ? 1 : 0, rm: room ? .6 : 0, ring: t > M.ring, ring2: 1, flash: room ? 0 : 1.6, flick: scare, hemi: .25 + .15 * (room ? 0 : sr(t, M.door - 1.5, M.door)), exp: 1.45 + .55 * (room ? 0 : sr(t, M.door - 1.5, M.door)), fogD: room ? .02 : .05 });
   if (room) sraChair(t, t > M.sting ? { hyAbs: 1.25, glow: .9, eye: 1.15, pupil: .4 } : { hyAbs: 0 });
   arms(t, room ? {} : { flash: 1 });
   setCam(c, t, cl(c.fov / 55, .25, 1) * (1 + (scare ? 1.4 : 0)), stairs || (t > M.corr && t < M.door) ? .45 : 0, scare && t - M.sting < .3 ? 1 : 0);

@@ -69,7 +69,7 @@ const SLEEVE = grp(MAC[5].g); SLEEVE.position.set(0, WY - .1, .45); { const s = 
 box(W, 9.0, .06, .5, mat(0x8a6a4a), 0, 1.98, -3.25, 0); [[-3.6, 0xd83a3a], [-3.3, 0x3a8ad8], [-1.2, 0xf2f2f2], [.8, 0x3ad87a], [2.9, 0xd8a83a], [3.2, 0x8a3ad8]].forEach(([x, c]) => box(W, .14, .3, .12, mat(c), x, 2.16, -3.25, 1));
 const clock = grp(W); clock.position.set(0, 2.5, -3.48); { const f = add(clock, G.cyl, mat(0xf2f2f2), 0, 0, 0, 0); f.scale.set(.25, .03, .25); f.rotation.x = PI / 2; box(clock, .02, .14, .01, mat(0x111111), 0, .06, .03, 0); const h2 = box(clock, .015, .2, .01, mat(0x111111), .06, .05, .03, 0); h2.rotation.z = -1.1 }
 const NEON = add(W, new THREE.PlaneGeometry(1.6, .5), new THREE.MeshBasicMaterial({ map: T.neon }), 4.54, 2.2, .6, 0); NEON.rotation.y = -PI / 2; const neonG = glowSprite(W, 0xff5a8a, 2.2, 4.4, 2.2, .6);
-const EMS = add(W, new THREE.PlaneGeometry(.75, .5), new THREE.MeshLambertMaterial({ map: T.emer }), 4.54, 1.45, .6, 0); EMS.rotation.y = -PI / 2;
+const EMS = add(W, new THREE.PlaneGeometry(.75, .5), new THREE.MeshLambertMaterial({ map: T.emer }), 4.54, 2.2, -.62, 0); EMS.rotation.y = -PI / 2;
 const RUL = add(W, new THREE.PlaneGeometry(.5, .62), new THREE.MeshLambertMaterial({ map: T.rules }), -4.54, 1.6, -.5, 0); RUL.rotation.y = PI / 2;
 // bench (plastic, orange) facing machines
 const BEN = grp(W); BEN.position.set(-.6, 0, .9); box(BEN, 2.6, .07, .5, mat(0xe0702a), 0, .46, 0, 3); box(BEN, 2.6, .5, .06, mat(0xe0702a), 0, .78, .25, 3); for (const x of [-1.15, 1.15]) box(BEN, .06, .45, .45, mat(0x2a2a2a), x, .22, 0, 1);
@@ -149,10 +149,10 @@ function P1(t) {
 // ================================================================== PARTE 2
 function P2(t) {
   const O = { tag: .92 }; hideAll(); const scare = t > M.sting && t < M.sting + 1.1, refl = t > M.refl - .8;
-  const DR = [2.6, 1.2, FZ + .2], SIGN = [4.5, 1.8, .6];
+  const DR = [2.6, 1.2, FZ + .2], SIGN = [4.5, 2.0, -.3];
   K2 = K2 || path([[0, [-.6, 1.6, .6], DR, 58], [Ln.h1.end, [2.4, 1.6, 2.3], DR, 54], [M.door + .6, [2.5, 1.55, 2.55], [3.2, 1.05, FZ + .1], 46], [Ln.h2.end + .2, [2.5, 1.55, 2.55], [3.2, 1.05, FZ + .1], 42],
     [M.all - .1, [2.4, 1.6, 2.5], DR, 52], [M.all + .5, [2.2, 1.6, 2.4], [0, .9, MZ], 66], [fr('h3', .55), [1.4, 1.6, .6], [0, .9, MZ], 60], [Ln.h3.end, [.75, 1.35, -1.6], MW(4), 46],
-    [M.call + .6, [1.3, 1.6, .2], SIGN, 52], [Ln.m1.end, [1.6, 1.6, .3], [4.5, 1.6, .6], 48], [Ln.m2.start + .5, [1.5, 1.6, .3], [4.5, 2.2, .6], 50], [Ln.m2.end, [1.5, 1.6, .3], [4.5, 2.2, .6], 46],
+    [M.call + .6, [1.3, 1.6, .2], SIGN, 52], [Ln.m1.end, [1.6, 1.6, .3], [4.5, 1.95, .45], 48], [Ln.m2.start + .5, [1.5, 1.6, .3], [4.5, 2.0, .6], 50], [Ln.m2.end, [1.5, 1.6, .3], [4.5, 2.0, .6], 46],
     [M.refl - .2, [-.2, 1.6, 2.3], [-.7, 1.4, FZ], 58], [Ln.h5.end, [-.2, 1.6, 2.35], [-.65, 1.3, FZ], 50], [M.sting, [-.2, 1.6, 2.4], [-.45, 1.4, FZ], 48], [M.sting + .25, [-.2, 1.6, 2.45], [-.38, 1.5, FZ], 44], [C.dur, [-.2, 1.6, 2.45], [-.38, 1.5, FZ], 42]]);
   const c = evalPath(K2, t);
   for (let i = 1; i <= 8; i++) { const st = M.all + .5 + (i - 1) * .4, on = sr(t, st, st + .3); mach(i, { on, ang: t > st ? (t - st) * (4 + i * .3) : 0, c: on > .01 ? 'P' : (i == 2 ? 'C' : 'E') }) }
