@@ -142,9 +142,9 @@ function P3(t) {
   const O = { tag: .92 }; hideAll(); const scare = t > M.sting && t < M.sting + 1.1;
   const room = t < M.run, runS = t >= M.run && t < M.day, day = t >= M.day && t < M.night, night = t >= M.night, RX = 80;
   let c;
-  if (room) { K3 = K3 || path([[0, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 34], [Ln.h2.end, [RX + 1.0, 1.58, -.4], [RX + 1.7, .7, -1.8], 44], [Ln.t2.start + 2, [RX + .7, 1.6, 0], [RX + .2, 1.1, -1.8], 48], [M.turn, [RX + .5, 1.6, .1], [RX - .8, 1.2, -1.0], 40], [M.turn + 1.2, [RX + .3, 1.6, -.2], [RX - .8, 1.25, -1.0], 30], [M.run, [RX + .3, 1.6, -.2], [RX - .8, 1.25, -1.0], 26]]); c = evalPath(K3, t) }
+  if (room) { K3 = K3 || path([[0, [RX + 1.4, 1.5, -.9], [RX + 1.85, .62, -1.8], 34], [Ln.h2.end, [RX + 1.0, 1.58, -.4], [RX + 1.7, .7, -1.8], 44], [Ln.t2.start + 2, [RX + .7, 1.6, 0], [RX + .2, 1.1, -1.8], 48], [M.turn, [RX + .5, 1.6, .1], [RX - .8, 1.2, -1.0], 40], [M.turn + 1.2, [RX + .9, 1.5, .2], [RX - .8, 1.05, -.95], 38], [M.run, [RX + .75, 1.5, .05], [RX - .8, 1.08, -.95], 33]]); c = evalPath(K3, t) }
   else if (runS) { const k = ((t - M.run) / 1.6) % 1, z = lerp(.9, -3.3, k); c = { p: [120, stairY(z), z], yaw: PI, pitch: -.3 + .06 * Math.sin(t * 3), fov: 64 } }
-  else if (day) { const k = sr(t, M.day, M.day + 3); c = { p: [119.9, .05, -1.5], yaw: lerp(.25, .05, k), pitch: lerp(.15, .5, sr(t, Ln.g1.start - .8, Ln.g1.start + .6)), fov: 56 } }
+  else if (day) { const k = sr(t, M.day, M.day + 3); c = { p: [119.9, .05, -1.5], yaw: lerp(.25, .05, k), pitch: lerp(.38, .62, sr(t, M.day + .5, Ln.g1.start + .6)), fov: 66 } }
   else { const k = sr(t, M.night, M.night + 5); c = { p: [.1, E, .25 - k * .1], yaw: lerp(PI - .75, PI - .45, k) + .5 * sr(t, Ln.h5.end, Ln.c2.start), pitch: lerp(-.25, -.34, sr(t, Ln.h5.end, Ln.c2.start)), fov: lerp(54, 44, k) };
     if (t > M.sting) { const k2 = sr(t, M.sting, M.sting + .25); c = { p: [0, E + .1, .1], yaw: PI, pitch: lerp(-.3, .08, k2), fov: 48 } } }
   if (room) { env({ t, tv: 1, rm: .6, hemi: .25, exp: 1.45, fogD: .02 }); const tk = sr(t, M.turn, M.turn + 1.6); sraChair(t, { hyAbs: lerp(1.25, PI, tk), glow: .9, eye: 1.15, pupil: .4, smile: t > Ln.c1.start ? .3 : 0 }) }

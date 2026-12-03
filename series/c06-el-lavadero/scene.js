@@ -177,7 +177,7 @@ function P3(t) {
     [M.putin + 2.0, [1.6, 1.45, -1.7], w6, 52], [M.putin + 3.6, [1.62, 1.4, -1.9], w6, 48], [M.unlock + .1, [1.6, 1.5, -1.6], w6, 50], [M.unlock + .7, [1.8, 1.6, 1.2], DR, 56],
     [M.unlock + 2.4, [2.5, 1.6, 2.7], [2.5, 1.5, FZ + 3], 60], [M.out, [2.6, 1.6, FZ + 1.4], [8, 1.5, FZ + 1.6], 60], [M.day - .1, [6, 1.6, FZ + 1.5], [14, 1.4, FZ + 1.6], 58]]);
   let c;
-  if (day) { const k = sr(t, Ln.m1.start + 1.5, Ln.m1.end); c = { p: [lerp(.6, .9, k), 1.6, lerp(.6, -.4, k)] }; const tg = [lerp(2.6, 1.65, k), lerp(1.5, .9, k), lerp(-1.5, MZ, k)]; c.yaw = Math.atan2(tg[0] - c.p[0], tg[2] - c.p[2]); c.pitch = Math.atan2(tg[1] - c.p[1], Math.hypot(tg[0] - c.p[0], tg[2] - c.p[2])); c.fov = lerp(52, 42, k) }
+  if (day) { const k = sr(t, Ln.m1.start + 1.5, Ln.m1.end); c = { p: [lerp(.6, .9, k), 1.6, lerp(.6, -.4, k)] }; const tg = [lerp(2.6, 1.65, k), lerp(1.5, 1.2, k), lerp(-1.5, MZ, k)]; c.yaw = Math.atan2(tg[0] - c.p[0], tg[2] - c.p[2]); c.pitch = Math.atan2(tg[1] - c.p[1], Math.hypot(tg[0] - c.p[0], tg[2] - c.p[2])); c.fov = lerp(52, 42, k) }
   else if (night) { const k = sr(t, M.night, M.reveal), k2 = sr(t, M.reveal - .3, M.reveal + 1.2); c = { p: [60 + lerp(.6, -.1, k), lerp(1.55, 1.45, k2), lerp(.6, -.55, k)], yaw: PI + lerp(-.35, 0, k), pitch: lerp(-.45, -.85, k2), fov: lerp(60, 46, k2) - (t > M.sting ? 8 * sr(t, M.sting, M.sting + .3) : 0) } }
   else c = evalPath(K3, t);
   if (!night) {
