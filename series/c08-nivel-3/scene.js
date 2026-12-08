@@ -120,7 +120,7 @@ function env(o) {
   const tb = o.tubes || []; TUBES.forEach((u, i) => { let v = tb[i] ?? 0; if (o.flick && v > 0 && hash(Math.floor(t * 15) + i * 3) < .35) v *= .1; LI(u.L, 5.5 * v); u.ms.forEach(m => m.material.color.setRGB(.1 + .85 * v, .1 + .88 * v, .12 + .9 * v)) });
   const st = o.stair ?? 0, fl = o.fl ?? 0; SL.forEach((s, i) => { const y0 = 2.8 * (fl + i - 1); s.L.position.set(0, y0 + 3.2, -4.1); s.b.position.set(0, y0 + 3.25, -4.32); let v = st; if (o.sflick && hash(Math.floor(t * 13) + i) < .4) v *= .1; LI(s.L, 7 * v); s.b.material.color.setScalar(.1 + .9 * v) });
   GRN.forEach((L, i) => { L.position.set(1.1, 2.8 * (fl + i) + 2.75, .7); LI(L, o.grn ?? 0) });
-  SICG.position.set(1.43, 2.8 * fl + 1.45, 1.22); SICL.material.color.setRGB(o.icled ? 1 : .2, .05, .05); ICL.material.color.setRGB(o.icled ? 1 : .2, .05, .05); ICG.material.opacity = o.icled ? .9 : 0;
+  SICG.position.set(1.37, 2.8 * fl + 1.45, 1.25); SICL.material.color.setRGB(o.icled ? 1 : .2, .05, .05); ICL.material.color.setRGB(o.icled ? 1 : .2, .05, .05); ICG.material.opacity = o.icled ? .9 : 0;
   const lb = o.lobby ?? 0; LL.forEach(L => LI(L, 7 * lb));
   carG.lights(o.gl ?? 1); carR.lights(0, 0); carL.lights(o.cl ?? 0); carL.g.visible = !!o.carL; HAND.visible = false;
 }
@@ -161,7 +161,7 @@ function P2(t) {
       K2[key] = base == 0 ? path([[c1end, E.p, [SX + 1.42, y0 + 1.9, .7], 62], [M.sign1 + .5, P, SG, 52], [c2a - .25, P, SG, 46], [c2a, climb(0).p, [SX + .8, y0 + 2.5, -3.5], 60]])
         : path([[c2b, E.p, [SX + 1.42, y0 + 1.9, .7], 62], [c2b + .8, P, SG, 50], [Ln.h2.end + .3, P, SG, 44], [M.stop + .8, [SX + .05, y0 + 1.62, .3], [SX - .3, y0 - 1.6, -3.2], 60],
           [fr('h3', .5), [SX + .02, y0 + 1.66, .1], [SX - .35, y0 - 1.1, -3.6], 54], [M.look + .8, [SX + .02, y0 + 1.66, .1], [SX - .35, y0 - 1.0, -3.6], 42], [M.ic + .2, [SX + .02, y0 + 1.66, .1], [SX - .35, y0 - 1.0, -3.6], 42],
-          [M.ic + 1.0, [SX + .6, y0 + 1.62, .55], [SX + 1.43, y0 + 1.45, 1.22], 52], [Ln.r1.end, [SX + .7, y0 + 1.62, .6], [SX + 1.43, y0 + 1.45, 1.22], 42], [M.dark + .6, [SX + .7, y0 + 1.62, .5], [SX + .8, y0 + 2.6, -3.5], 58], [M.hand + .6, [SX + .7, y0 + 1.62, .5], [SX + .8, y0 + 2.6, -3.5], 58],
+          [M.ic + 1.0, [SX + .9, y0 + 1.56, 1.0], [SX + 1.37, y0 + 1.45, 1.25], 52], [Ln.r1.end, [SX + .98, y0 + 1.54, 1.04], [SX + 1.37, y0 + 1.45, 1.25], 46], [M.dark + .6, [SX + .7, y0 + 1.62, .5], [SX + .8, y0 + 2.6, -3.5], 58], [M.hand + .6, [SX + .7, y0 + 1.62, .5], [SX + .8, y0 + 2.6, -3.5], 58],
           [M.hand + 1.4, [SX + .7, y0 + 1.62, .5], [SX + .4, y0 + 1.9, -3.5], 54], [M.sting, [SX + .7, y0 + 1.62, .5], [SX + .3, y0 + 1.8, -3.5], 50], [M.sting + .2, [SX + .7, y0 + 1.62, .5], [SX + .1, y0 + 1.7, -3.5], 62], [C.dur, [SX + .7, y0 + 1.62, .5], [SX + .1, y0 + 1.7, -3.5], 60]]) }
     c = evalPath(K2[key], t) }
   const fl = t < c2a || (t > M.stop - .5 && t < M.ic + .8) ? 0 : 1, dark = t > M.dark;
