@@ -191,7 +191,7 @@ function P3(t) {
     c = evalPath(K3, t) }
   // car comes up the ramp and stops beside me (moving +z, rotated PI so the passenger side faces -x)
   const ck = sr(t, M.car - .4, M.win - .6), cz = lerp(-24, CARP[2], ck), cy = cz < -8 ? -2.9 * cl((-8 - cz) / 16) : 0;
-  env({ t, stair: lob ? 0 : .45, fl: Math.floor(lerp(-4, -.2, ramp(t, 0, M.open))), grn: .4, lobby: lob ? 1 : 0, exp: lob ? 1.2 : 1.05, hemi: lob ? .3 : .1, carL: lob && t > M.car - .5, cl: 1, gl: 0, fogD: lob ? .02 : .03 });
+  env({ t, stair: lob ? 0 : .85, fl: Math.floor(lerp(-4, -.2, ramp(t, 0, M.open))), grn: .4, lobby: lob ? 1 : 0, exp: lob ? 1.35 : 1.3, hemi: lob ? .34 : .16, carL: lob && t > M.car - .5, cl: 1, gl: 0, fogD: lob ? .02 : .03 });
   if (lob && t > M.car - .5) { carL.g.position.set(CARP[0], cy, cz); carL.g.rotation.order = 'YXZ'; carL.g.rotation.set(cz < -8 && cz > -24 ? Math.atan2(2.9, 16) : 0, PI, 0); carL.side[1].visible = t < M.win; }
   if (lob && t < M.mon + 1.5) { pose(hec, { t, x: HC[0], z: HC[1], ry: Math.atan2(ME[0] - HC[0], ME[2] - HC[1]), look: cam.position, talk: talk('r1', t), aR: [-1.0 + Math.sin(t * 4) * .2, .2], aL: [-.3, .1], brow: .4 }) }
   if (lob && t > M.car - .5) { carL.g.updateMatrixWorld(true); _p.set(.4, -.14, .25); carL.g.localToWorld(_p); const tk = talk('d1', t);
@@ -200,7 +200,7 @@ function P3(t) {
   scareL(t, scare);
   arms(t, { run: lob ? 0 : .6 });
   setCam(c, t, cl(c.fov / 55, .25, 1) * (1 + (scare ? 1.3 : 0)), lob ? (t < M.open + 1 ? .5 : 0) : .7, (scare && t - M.sting < .3) || (t > M.open && t < M.open + .2) ? 1 : 0);
-  const eyes = lob ? 0 : .8 + .12 * Math.sin(t * 9.4) * Math.sin(t * 2.1);
+  const eyes = lob ? 0 : .5 + .1 * Math.sin(t * 9.4) * Math.sin(t * 2.1) - .2 * Math.max(0, Math.sin(t * 1.3 + 1)) ** 6;
   Object.assign(O, { title: win(t, M.title, M.title + 2.4, .3, .25), titleY: 380, tint: lob ? 'rgba(200,210,230,.06)' : 'rgba(255,40,40,.12)', black: Math.max(1 - ramp(t, 0, .3), eyes),
     white: (scare && t - M.sting < .09 ? .3 : 0) + (lob ? .8 * (1 - sr(t, M.open, M.open + .7)) : 0), red: (lob ? 0 : .2 + .15 * Math.abs(Math.sin(t * 5.4))) + sr(t, M.sting, M.sting + .2) * (1 - sr(t, M.sting + .6, M.sting + 1.3)) * .22, grain: scare ? .17 : .11,
     end: t > M.endcard ? { k: t - M.endcard, q: '¿VOS TE<br>SUBIRÍAS AL<br>AUTO GRIS?', qs: 125, cta: 'COMENTÁ  SÍ  o  NO', nxt: '<i>FIN</i>  ·  Seguime para más historias' } : null });
