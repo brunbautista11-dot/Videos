@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Audio para videos de bebés: voces dulces (edge-tts, vía series/lib/audio_core.py), música infantil por código
+(xilofón, campanitas, ukelele, bajo suave, shaker) y una mezcla pareja, sin golpes fuertes."""
+import os, sys, json
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'series', 'lib'))
+import audio_core as ac
+from audio_core import *   # noqa
+
+WORK = os.environ.get('BEBE_WORK', '/home/claude/work/bebes')
+ac.CACHE = os.path.join(WORK, 'cache'); ac.OUT = os.path.join(WORK, 'out')
+os.makedirs(ac.CACHE, exist_ok=True); os.makedirs(ac.OUT, exist_ok=True)
+
+# voces del canal (nombre -> voz, velocidad, tono, efecto, ganancia, clase)
+VO.update({
+    'M':  ('es-UY-ValentinaNeural', '-6%', '+14Hz', 'dry', 1.0, 'n'),    # narradora: "mamá/maestra que juega"
+    'MC': ('es-UY-ValentinaNeural', '-2%', '+22Hz', 'dry', 1.0, 'n'),    # cantando, más agudo y alegre
+    'MS': ('es-UY-ValentinaNeural', '-14%', '+8Hz', 'dry', 1.0, 'n'),    # suave/lento
+    'A':  ('es-AR-ElenaNeural', '-4%', '+30Hz', 'dry', 1.0, 'n'),        # personaje (Pompi), vocecita
+})
+
+NOTE = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
+def hz(n, octave=4):
+    """'C', 4 -> frecuencia; también acepta midi int"""
+    m = n if isinstance(n, int) else 12 * (octave + 1) + NOTE[n]
+    return 440.0 * 2 ** ((m - 69) / 12)
+def midi(n, octave=4): return 12 * (octave + 1) + NOTE[n]
+
+# ------------------------------------------------------------------ instrumentos (suaves)
+def _t(d): return np.arange(int(d * SR)) / SR
+def xylo(f, d=0.6, g=1.0):
+    t = _t(d); y = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.28) + 0.3 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t / 0.06)
+    y += 0.1 * np.sin(2 * np.pi * f * 9.2 * t) * np.exp(-t / 0.015)
+    return fade(y, 0.002, 0.05) * g
+def bell(f, d=1.4, g=1.0):
+    t = _t(d); y = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / 0.3) + 0.15 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t / 0.12)
+    return fade(y * np.exp(-t / 0.6), 0.002, 0.1) * g
+def uke(f, d=0.9, g=1.0):
+    t = _t(d); y = np.zeros_like(t)
+    for k in range(1, 8):
+        y += np.sin(2 * np.pi * f * k * t + k) / k ** 1.4 * np.exp(-t / (0.45 / k ** 0.7))
+    return fade(y * np.minimum(1, t / 0.004), 0.0, 0.08) * g * 0.8
+def bass(f, d=0.5, g=1.0):
+    t = _t(d); y = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(4 * np.pi * f * t)
+    return fade(y * np.exp(-t / 0.35), 0.006, 0.08) * g
+def shaker(g=1.0): return nb(0.07, 5000, 11000, 0.018, 0.18 * g)
+def soft_kick(g=1.0):
+    t = _t(0.3); return np.sin(2 * np.pi * (60 + 40 * np.exp(-t * 30)) * t) * np.exp(-t / 0.08) * 0.35 * g
+def clap(g=1.0): return nb(0.12, 900, 4000, 0.03, 0.25 * g)
+INSTR = {'xylo': xylo, 'bell': bell, 'uke': uke}
+
+# progresiones en grados (raíz, acorde) de una escala mayor
+SCALE = [0, 2, 4, 5, 7, 9, 11]
+def chord(key, deg):
+    r = midi(key, 3)
+    return [r + SCALE[(deg + i) % 7] + 12 * ((deg + i) // 7) for i in (0, 2, 4)]
+
+def song_bed(dur, key='C', bpm=100, prog=(0, 4, 5, 3), lead='xylo', comp='uke', melody=None, seed=1, drums=True, gain_lead=0.6):
+    """Base musical alegre. melody: lista de (grado, octava_offset, duración_en_beats) que se repite (motivo repetitivo)."""
+    rng_ = np.random.default_rng(seed); n = int((dur + 2) * SR); o = np.zeros((n, 2)); beat = 60 / bpm
+    def put(y, at, pan=0.5, g=1.0):
+        s = int(at * SR)
+        if s >= n: return
+        y = y[:n - s]; o[s:s + len(y), 0] += y * (1 - pan) * g * 2; o[s:s + len(y), 1] += y * pan * g * 2
+    if melody is None:
+        melody = [(0, 1, 1), (2, 1, 1), (4, 1, 1), (2, 1, 1), (3, 1, 1), (2, 1, 0.5), (1, 1, 0.5), (0, 1, 2)]
+    mel_beats = sum(m[2] for m in melody)
+    bar = 0; t0 = 0.0
+    while t0 < dur:
+        deg = prog[bar % len(prog)]; ch = chord(key, deg)
+        # acompañamiento: rasgueo suave en 1 y 3, y "cha" en 2 y 4
+        for b in range(4):
+            at = t0 + b * beat
+            if comp == 'uke':
+                for i, m in enumerate(ch): put(INSTR['uke'](hz(m + 12), 0.9, 0.16 if b % 2 == 0 else 0.1), at + i * 0.012, 0.35 + 0.15 * i)
+            elif comp == 'arp':
+                for i in range(2):
+                    m = ch[(b * 2 + i) % 3] + 12
+                    put(bell(hz(m), 1.0, 0.07), at + i * beat / 2, 0.3 + 0.4 * ((b + i) % 2))
+            if b in (0, 2): put(bass(hz(ch[0] - 12), beat * 1.6, 0.5), at, 0.5)
+            if drums:
+                put(shaker(1.0), at + beat / 2, 0.7)
+                if b in (0, 2): put(soft_kick(0.8), at, 0.5)
+        t0 += 4 * beat; bar += 1
+    # melodía repetitiva
+    t0 = 0.0; i = 0; ln = INSTR[lead]
+    while t0 < dur:
+        dg, oc, bl = melody[i % len(melody)]
+        if dg is not None:
+            m = midi(key, 5) + SCALE[dg % 7] + 12 * (dg // 7) + 12 * (oc - 1)
+            put(ln(hz(m), max(0.5, bl * beat * 1.3), gain_lead * 0.22), t0, 0.5 + 0.15 * np.sin(i))
+        t0 += bl * beat; i += 1
+    o = lp(o, 9000)
+    return reverb(o, 1.2, 0.18, dark=7000, seed=seed)[:int(dur * SR)]
+
+def lullaby_bed(dur, key='F', bpm=70, seed=2):
+    return song_bed(dur, key, bpm, prog=(0, 3, 4, 0), lead='bell', comp='arp', drums=False, seed=seed, gain_lead=0.5,
+                    melody=[(4, 1, 2), (2, 1, 1), (3, 1, 1), (4, 1, 2), (0, 1, 2), (1, 1, 1), (2, 1, 1), (0, 1, 4)])
+
+# ------------------------------------------------------------------ efectos tiernos
+def sfx_pop(f=600, g=1.0):
+    t = _t(0.18); y = np.sin(2 * np.pi * np.cumsum(f * (1 + 1.2 * t / 0.18)) / SR) * np.exp(-t / 0.05)
+    return reverb(y * 0.35 * g, 0.5, 0.15, seed=90)
+def sfx_twinkle(key='C', g=1.0):
+    o = np.zeros(int(1.6 * SR))
+    for i, d in enumerate((0, 4, 7, 12)):
+        y = bell(hz(midi(key, 6) + d), 1.2, 0.18 * g); s = int(i * 0.09 * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return reverb(o, 1.0, 0.3, seed=91)
+def sfx_slide_up(g=1.0):
+    t = _t(0.5); y = np.sin(2 * np.pi * np.cumsum(400 + 900 * (t / 0.5) ** 1.5) / SR) * np.sin(np.pi * t / 0.5) * 0.25
+    return reverb(y * g, 0.6, 0.2, seed=92)
+def sfx_boing(g=1.0):
+    t = _t(0.5); f = 220 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-t / 0.2)
+    return reverb(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.18) * 0.3 * g, 0.5, 0.15, seed=93)
+
+# ------------------------------------------------------------------ mezcla
+def mix_baby(tl, dur, beds, voice_db=-16, bed_db=-24, sfx_db=-20, duck=0.35):
+    n = int(dur * SR); bed = np.zeros((n, 2)); vo = np.zeros((n, 2)); fxb = np.zeros((n, 2))
+    def put(buf, x, at, g=1.0):
+        s = int(at * SR)
+        if s >= n or s + len(x) <= 0: return
+        if s < 0: x = x[-s:]; s = 0
+        x = x[:n - s]; buf[s:s + len(x)] += x * g
+    for at, x, g in beds: put(bed, st(x), at, g)
+    for at, x in tl.voice: put(vo, x, at)
+    for at, x in tl.sfx: put(fxb, x, at)
+    def lvl(x, pct):
+        w = int(0.3 * SR); e = np.sqrt(np.convolve((x ** 2).mean(1), np.ones(w) / w, 'same')[::w // 2]); e = e[e > 1e-4]
+        return np.percentile(e, pct) if len(e) else 1e-9
+    if np.abs(vo).max() > 0: vo *= 10 ** (voice_db / 20) / lvl(vo, 70)
+    if np.abs(bed).max() > 0: bed *= 10 ** (bed_db / 20) / lvl(bed, 80)
+    if np.abs(fxb).max() > 0: fxb *= min(1.0, 10 ** (sfx_db / 20) / lvl(fxb, 95))
+    e = lp(np.abs(vo).max(1), 4); dk = 1 - duck * np.clip(e / 0.06, 0, 1)
+    m = bed * dk[:, None] + vo + fxb
+    m = fade(m, 0.3, 1.2)
+    m = np.tanh(m * 1.2) / np.tanh(1.2) * 0.9          # limitador suave: nada de golpes
+    wav = os.path.join(ac.OUT, tl.name + '.wav')
+    wavfile.write(wav, SR, (np.clip(m, -1, 1) * 32767).astype(np.int16))
+    json.dump(dict(dur=dur, lines=tl.lines, marks=tl.marks), open(os.path.join(ac.OUT, tl.name + '.json'), 'w'), ensure_ascii=False, indent=1)
+    print(tl.name, 'dur', round(dur, 2))
+    for l in tl.lines: print(f"  {l['start']:6.2f}-{l['end']:6.2f} {l['spk']:3s} {l['text']}")
+    print('  marks', tl.marks)
+    return wav

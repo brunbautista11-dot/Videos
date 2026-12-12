@@ -1,0 +1,15 @@
+{
+  "personajes": {
+    "Pompi": "pollito redondo amarillo con copete, presentador del canal; voz A (es-AR-ElenaNeural aguda)",
+    "Lalo": "osito redondo celeste con orejitas rosadas, amigo de Pompi",
+    "narradora": "voz M/MC (es-UY-ValentinaNeural), dulce, tipo mamá o maestra"
+  },
+  "motor": "bebes/lib (2D cairo, ver bebes/lib/README.md)",
+  "temas_usados": [
+    {"fecha": "2026-12-12", "n": 1, "tema": "colores", "titulo": "🎈 ¡Colores con Pompi! Globos para bebés #shorts"},
+    {"fecha": "2026-12-12", "n": 2, "tema": "animales de la granja y sus sonidos", "titulo": "🐮 ¡Los animales de la granja! Sonidos para bebés #shorts"},
+    {"fecha": "2026-12-12", "n": 3, "tema": "contar del 1 al 5 (canción Cinco estrellitas)", "titulo": "⭐ Cinco estrellitas: ¡a contar del 1 al 5! #shorts"},
+    {"fecha": "2026-12-12", "n": 4, "tema": "formas", "titulo": "🔺 ¡Las formas con carita! Para bebés #shorts"},
+    {"fecha": "2026-12-12", "n": 5, "tema": "canción de saludo Hola, hola", "titulo": "👋 Hola, hola, ¿cómo estás? Canción para bebés #shorts"}
+  ]
+}
