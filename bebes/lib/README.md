@@ -28,3 +28,11 @@ Voces: `M` narradora (es-UY-ValentinaNeural), `MC` cantando, `MS` suave, `A` Pom
 Música: `song_bed(dur, key, bpm, prog, lead='xylo'|'bell'|'uke', comp='uke'|'arp', melody=...)`, `lullaby_bed`.
 Efectos tiernos: `sfx_pop, sfx_twinkle, sfx_slide_up, sfx_boing`. Mezcla pareja con `mix_baby` y loudnorm -15 LUFS al final.
 Para canciones: poner cada línea en un compás con `tl.L(..., at=k*BAR, block=False)` y verificar que no se pisen.
+
+## Agregado 2026-12-13
+- `vehicle(ctx, 'auto'|'colectivo'|'tren'|'avion'|'barco', x, y, escala, t)`, `water(ctx, y, t)`, `rrect(...)`.
+- `fruit(ctx, 'manzana'|'banana'|'naranja'|'uva'|'pera'|'frutilla', x, y, r, t)`.
+- `moon`, `twinkle_star`, `bubble`, `glow_ring` (aro para señalar), `critter(..., sleep=True)` (ojos cerrados).
+- Audio: `sfx_horn, sfx_bus, sfx_train, sfx_plane, sfx_ship, sfx_motor, sfx_bubbles`, `lead='box'` (cajita de música).
+- `mix_baby` avisa si dos voces se pisan o si la primera voz empieza tarde.
+- El clon sin MP4 (sparse) necesita `git add --sparse` para agregar videos.

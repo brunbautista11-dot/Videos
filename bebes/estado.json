@@ -35,19 +35,41 @@
       "n": 5,
       "tema": "canción de saludo Hola, hola",
       "titulo": "👋 Hola, hola, ¿cómo estás? Canción para bebés #shorts"
-    }
-  ],
-  "reservados": [
+    },
     {
       "fecha": "2026-12-13",
-      "tanda": "A",
-      "temas": [
-        "vehículos y sus ruidos",
-        "canción de las burbujas",
-        "frutas y sus colores",
-        "nana para dormir (luna y estrellas)",
-        "partes de la carita (canción)"
-      ]
+      "n": 1,
+      "tema": "vehículos y sus ruidos",
+      "titulo": "🚗 ¡Brum, brum! Los vehículos y sus ruidos para bebés #shorts",
+      "hora": "07:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 2,
+      "tema": "canción de las burbujas (original)",
+      "titulo": "🫧 Burbujas, burbujas ¡pop! Canción para bebés #shorts",
+      "hora": "08:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 3,
+      "tema": "frutas y sus colores",
+      "titulo": "🍎 ¡Las frutas y sus colores! Para bebés #shorts",
+      "hora": "09:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 4,
+      "tema": "nana para dormir: luna y estrellas (original)",
+      "titulo": "🌙 Duerme, duerme: nana suave para dormir al bebé #shorts",
+      "hora": "10:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 5,
+      "tema": "partes de la carita (canción original ¿Dónde está?)",
+      "titulo": "🐻 ¿Dónde están los ojitos? Canción de la carita #shorts",
+      "hora": "11:00"
     }
   ]
 }
