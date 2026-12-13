@@ -437,3 +437,276 @@ def glow_ring(ctx, x, y, r, t, color='#fff27a'):
     ctx.set_source(g); ctx.arc(x, y, r * 1.15 * k, 0, 2 * math.pi); ctx.fill()
     ctx.set_source_rgba(1, 1, 1, 0.9); ctx.set_line_width(max(4, r * 0.08)); ctx.arc(x, y, r * 0.85 * k, 0, 2 * math.pi); ctx.stroke()
     ctx.set_source_rgba(*rgb(color, 1.0)); ctx.set_line_width(max(2, r * 0.035)); ctx.arc(x, y, r * 0.85 * k, 0, 2 * math.pi); ctx.stroke()
+
+# ------------------------------------------------------------------ piezas nuevas (2026-12-13, tanda B): dinos, instrumentos, lluvia, baño, escondites
+def note_glyph(ctx, x, y, s, color='#7b6cf6', a=1.0):
+    """notita musical redonda"""
+    ctx.set_source_rgba(*rgb(color, a))
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35); ctx.scale(1, 0.75); ctx.arc(0, 0, 20 * s, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.rectangle(x + 15 * s, y - 70 * s, 7 * s, 70 * s); ctx.fill()
+    ctx.move_to(x + 15 * s, y - 70 * s); ctx.curve_to(x + 40 * s, y - 60 * s, x + 50 * s, y - 40 * s, x + 38 * s, y - 25 * s)
+    ctx.set_line_width(7 * s); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
+
+def bush(ctx, x, y, s=1.0, color='#6cc957'):
+    """arbusto redondo (para esconderse). (x, y) = base al centro"""
+    c = rgb(color)
+    for dx, dy, r in ((-150, -90, 105), (150, -90, 105), (-75, -170, 115), (80, -175, 110), (0, -110, 140), (-200, -30, 70), (200, -30, 70)):
+        ball(ctx, x + dx * s, y + dy * s, r * s, c)
+    ctx.set_source_rgba(*rgb('#ff8fab'))
+    for dx, dy in ((-120, -150), (60, -230), (150, -60), (-30, -70)):
+        for j in range(5): a = j * 2 * math.pi / 5; ctx.arc(x + dx * s + 11 * s * math.cos(a), y + dy * s + 11 * s * math.sin(a), 8 * s, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, 1)
+    for dx, dy in ((-120, -150), (60, -230), (150, -60), (-30, -70)): ctx.arc(x + dx * s, y + dy * s, 6 * s, 0, 2 * math.pi); ctx.fill()
+
+def gift_box(ctx, x, y, s, lid=0.0, color='#ff7aa8', ribbon='#ffd23f'):
+    """caja de regalo; lid 0..1 = la tapa sube y se corre. (x, y) = base al centro"""
+    c = rgb(color)
+    rrect(ctx, x - 170 * s, y - 280 * s, 340 * s, 280 * s, 26 * s); _fill_grad(ctx, c, y - 280 * s, y)
+    ctx.set_source_rgba(*rgb(ribbon)); ctx.rectangle(x - 28 * s, y - 280 * s, 56 * s, 280 * s); ctx.fill()
+    ly = y - 280 * s - 240 * s * lid; lx = x + 200 * s * lid; ctx.save(); ctx.translate(lx, ly); ctx.rotate(0.45 * lid)
+    rrect(ctx, -190 * s, -70 * s, 380 * s, 80 * s, 22 * s); _fill_grad(ctx, lighter(c, 0.08), -70 * s, 10 * s)
+    ctx.set_source_rgba(*rgb(ribbon)); ctx.rectangle(-28 * s, -70 * s, 56 * s, 80 * s); ctx.fill()
+    for sx in (-1, 1):
+        ctx.save(); ctx.translate(sx * 50 * s, -100 * s); ctx.rotate(sx * 0.5); ctx.scale(1, 0.6); ctx.arc(0, 0, 50 * s, 0, 2 * math.pi); ctx.restore()
+        ctx.fill()
+    ctx.arc(0, -78 * s, 22 * s, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+
+def big_flower(ctx, x, y, s, t, color='#ff9ad5', center='#ffd23f'):
+    """flor gigante con tallo y hojas (para esconderse). (x, y) = centro de la flor"""
+    ctx.set_source_rgba(*rgb('#55c36a')); ctx.set_line_width(34 * s); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.move_to(x, y); ctx.line_to(x, y + 700 * s); ctx.stroke()
+    for sx in (-1, 1):
+        ctx.save(); ctx.translate(x + sx * 110 * s, y + 470 * s); ctx.rotate(sx * -0.5); ctx.scale(1, 0.42); ball(ctx, 0, 0, 120 * s, '#6cd47e'); ctx.restore()
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.08 * math.sin(t * 0.8))
+    for i in range(8):
+        a = i * math.pi / 4; ball(ctx, math.cos(a) * 150 * s, math.sin(a) * 150 * s, 105 * s, color)
+    ball(ctx, 0, 0, 120 * s, center); ctx.restore()
+
+def dino(ctx, kind, x, y, s, t, mouth=0.0, seed=0, neck=0.0, step=0.0):
+    """dinosaurios simpáticos, redondos, mirando a la derecha. kind: cuello, cuernitos, rex, placas, bebe.
+    (x, y) = centro del cuerpo; s = escala (1 ≈ 450 px de ancho). neck 0..1 estira el cuello (cuello). step = fase de caminata"""
+    C = {'cuello': '#7ed957', 'cuernitos': '#b38cff', 'rex': '#5ec4ff', 'placas': '#ffab5e', 'bebe': '#ff9ac1'}
+    c = rgb(C[kind]); belly = lighter(c, 0.55); dk = darker(c, 0.18)
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    shadow(ctx, 0, 150, 220, 0.15)
+    lift = lambda k: 14 * max(0, math.sin(step * math.pi + k * math.pi))
+    if kind == 'rex': legs = [(-60, 0), (60, 1)]
+    else: legs = [(-110, 1), (-40, 0), (70, 1), (130, 0)]
+    for i, (lx, ph) in enumerate(legs):    # patas de atrás (más oscuras) y de adelante
+        col = dk if i % 2 == 0 and kind != 'rex' else c
+        rrect(ctx, lx - 34, 40 - lift(ph), 68, 115, 32); ctx.set_source_rgba(*col); ctx.fill()
+        ctx.set_source_rgba(*lighter(col, 0.5))
+        for k in (-16, 0, 16): ctx.arc(lx + k, 150 - lift(ph), 8, 0, 2 * math.pi); ctx.fill()
+    # cola
+    ctx.move_to(-120, -30); ctx.curve_to(-250, -10, -330, 40, -380, 10); ctx.curve_to(-330, 90, -220, 100, -110, 70); ctx.close_path()
+    _fill_grad(ctx, c, -40, 100)
+    if kind == 'placas':
+        for i, (px, py, r) in enumerate(((-130, -95, 48), (-60, -135, 56), (20, -140, 56), (95, -110, 46))):
+            ctx.save(); ctx.translate(px, py); ctx.rotate(-0.15 + 0.1 * i)
+            ctx.move_to(-r * 0.75, r * 0.5); ctx.curve_to(-r * 0.6, -r * 0.6, -r * 0.1, -r * 1.1, 0, -r * 1.2); ctx.curve_to(r * 0.1, -r * 1.1, r * 0.6, -r * 0.6, r * 0.75, r * 0.5); ctx.close_path()
+            ctx.set_source_rgba(*rgb(['#ff6b8b', '#ffd23f', '#7ed957', '#5ec4ff'][i])); ctx.fill(); ctx.restore()
+    # cuerpo
+    if kind == 'rex':
+        ctx.save(); ctx.scale(0.85, 1.15); ball(ctx, 0, -10, 150, c); ctx.restore()
+        ctx.save(); ctx.translate(25, 15); ctx.scale(0.6, 0.95); ctx.set_source_rgba(*belly); ctx.arc(0, 0, 110, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    else:
+        ctx.save(); ctx.scale(1.35, 0.95); ball(ctx, 0, 0, 150, c); ctx.restore()
+        ctx.save(); ctx.translate(20, 55); ctx.scale(1.4, 0.55); ctx.set_source_rgba(*belly); ctx.arc(0, 0, 105, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    # manchitas
+    ctx.set_source_rgba(*lighter(c, 0.3))
+    for dx, dy, r in ((-90, -50, 24), (-30, -85, 17), (-140, 10, 15)): ctx.arc(dx, dy, r, 0, 2 * math.pi); ctx.fill()
+    # cabeza
+    if kind == 'cuello':
+        ny = -260 - 200 * neck; hx, hy, hr = 215, ny, 82
+        ctx.move_to(90, -60); ctx.curve_to(150, -120, 170, ny + 120, hx - 55, ny + 30); ctx.line_to(hx + 40, ny + 40)
+        ctx.curve_to(215, ny + 140, 200, -50, 175, 20); ctx.close_path(); _fill_grad(ctx, c, ny, 20)
+    elif kind == 'rex':
+        hx, hy, hr = 95, -205, 115
+        for sx, ph in ((0, 0), (1, 1)):   # bracitos cortitos que saludan
+            ctx.save(); ctx.translate(95 + 18 * sx, -40 + 15 * sx); ctx.rotate(0.5 + 0.35 * math.sin(t * 3 + ph)); ctx.scale(1, 0.55)
+            ctx.set_source_rgba(*(darker(c, 0.08) if sx == 0 else c)); ctx.arc(28, 0, 30, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    else:
+        hx, hy, hr = (215, -95, 100) if kind != 'bebe' else (200, -105, 115)
+    if kind == 'cuernitos':   # gorguera detrás de la cabeza
+        ctx.save(); ctx.translate(hx - 30, hy - 20); ctx.rotate(-0.3); ball(ctx, 0, 0, hr * 1.3, lighter(c, 0.25)); ctx.restore()
+        ctx.set_source_rgba(*rgb('#ffd23f'))
+        for i in range(7):
+            a = -2.6 + i * 0.4; ctx.arc(hx - 30 + math.cos(a) * hr * 1.22, hy - 20 + math.sin(a) * hr * 1.22, 13, 0, 2 * math.pi); ctx.fill()
+    ball(ctx, hx, hy, hr, c)
+    # hocico redondo
+    ctx.save(); ctx.translate(hx + hr * 0.15, hy + hr * 0.45); ctx.scale(1.15, 0.65); ctx.set_source_rgba(*lighter(c, 0.25)); ctx.arc(0, 0, hr * 0.5, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    if kind == 'cuernitos':
+        for i, (dx, dy, hl) in enumerate(((-0.55, -0.75, 0.55), (0.45, -0.85, 0.55), (0.2, 0.05, 0.35))):
+            bx, by = hx + dx * hr, hy + dy * hr
+            ctx.move_to(bx - 0.17 * hr, by + 0.05 * hr); ctx.curve_to(bx - 0.1 * hr, by - hl * hr * 0.6, bx, by - hl * hr, bx + 0.05 * hr, by - hl * hr)
+            ctx.curve_to(bx + 0.1 * hr, by - hl * hr * 0.5, bx + 0.17 * hr, by - 0.1 * hr, bx + 0.17 * hr, by + 0.05 * hr); ctx.close_path()
+            ctx.set_source_rgba(*rgb('#fff4d6')); ctx.fill()
+    face(ctx, hx, hy - hr * 0.08, hr * 0.85, t, mouth=mouth, seed=seed, eye_y=-0.1)
+    ctx.restore()
+
+def egg(ctx, x, y, r, t, crack=0.0, open_=0.0, color='#fff4d6'):
+    """huevo con lunares. crack 0..1 = grietas; open_ 0..1 = la mitad de arriba sube y se va"""
+    c = rgb(color); w = 0.08 * crack * math.sin(t * 9) if crack < 1 else 0
+    ctx.save(); ctx.translate(x, y + r); ctx.rotate(w); ctx.translate(0, -r)
+    def shell(top):
+        ctx.save(); ctx.scale(0.82, 1.0)
+        if top is None: ctx.arc(0, 0, r, 0, 2 * math.pi)
+        else:
+            ctx.move_to(-r, 0)
+            for i in range(9): ctx.line_to(-r + i * r / 4, (-1) ** i * r * 0.12)
+            ctx.arc_negative(0, 0, r, 0, math.pi) if top else ctx.arc(0, 0, r, 0, math.pi)
+            ctx.close_path()
+        ctx.restore()
+    if open_ <= 0:
+        shell(None); _fill_grad(ctx, c, -r, r)
+        ctx.set_source_rgba(*rgb('#9be7ff', 0.9))
+        for dx, dy, rr in ((-0.35, -0.4, 0.13), (0.3, -0.1, 0.16), (-0.2, 0.35, 0.12), (0.35, 0.5, 0.1)): ctx.arc(dx * r, dy * r, rr * r, 0, 2 * math.pi); ctx.fill()
+        if crack > 0:
+            ctx.set_source_rgba(*rgb('#8a6a4a')); ctx.set_line_width(r * 0.04); ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+            n = int(1 + 8 * crack); ctx.move_to(-r * 0.8, 0)
+            for i in range(n): ctx.line_to(-r * 0.8 + i * r * 0.2, (-1) ** i * r * 0.12)
+            ctx.stroke()
+    else:
+        shell(False); _fill_grad(ctx, c, 0, r)
+        ctx.save(); ctx.translate(60 * open_, -r * 0.9 * open_); ctx.rotate(0.6 * open_)
+        ctx.push_group(); shell(True); _fill_grad(ctx, c, -r, 0); ctx.pop_group_to_source(); ctx.paint_with_alpha(1 - ease((open_ - 0.6) / 0.4))
+        ctx.restore()
+    ctx.restore()
+
+def instrument(ctx, kind, x, y, s, t, hit=0.0, mouth=0.0, seed=0):
+    """instrumentos con carita: tambor, xilofon, maracas, trompeta, campanita. hit 0..1 = movimiento de tocar (suave)"""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    if kind == 'tambor':
+        shadow(ctx, 0, 190, 210, 0.15)
+        c = rgb('#ff5c5c')
+        rrect(ctx, -200, -120, 400, 300, 60); _fill_grad(ctx, c, -120, 180)
+        ctx.set_source_rgba(*rgb('#ffd23f')); ctx.set_line_width(14); ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        ctx.move_to(-195, -60)
+        for i in range(9): ctx.line_to(-195 + (i + 1) * 390 / 9, -60 + (100 if i % 2 == 0 else 0))
+        ctx.stroke()
+        ctx.save(); ctx.scale(1, 0.32); ball(ctx, 0, -380 - 20 * hit, 200, '#fff4e0'); ctx.restore()
+        face(ctx, 0, 70, 100, t, mouth=mouth, seed=seed)
+        for sx in (-1, 1):   # palillos: la punta baja al parche cuando toca
+            hh = hit if sx == 1 else 1 - hit
+            x0, y0 = sx * 300, -330; x1, y1 = sx * 90, -175 - 70 * (1 - hh)
+            ctx.set_source_rgba(*rgb('#c98a55')); ctx.set_line_width(18); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.move_to(x0, y0); ctx.line_to(x1, y1); ctx.stroke()
+            ball(ctx, x1, y1, 28, '#ff9ad5')
+    elif kind == 'xilofon':
+        shadow(ctx, 0, 200, 260, 0.15)
+        cols = ['#ff5c5c', '#ff9f1c', '#ffd23f', '#7ed957', '#4d96ff', '#b38cff']
+        ctx.set_source_rgba(*rgb('#c98a55'))
+        ctx.move_to(-280, -150); ctx.line_to(280, -90); ctx.line_to(280, -60); ctx.line_to(-280, -120); ctx.close_path(); ctx.fill()
+        rrect(ctx, -300, 120, 600, 170, 60); _fill_grad(ctx, rgb('#e0a06a'), 120, 290)
+        for i, cc in enumerate(cols):
+            bx = -250 + i * 95; h = 330 - i * 32; cy = -i * 4
+            kk = hit if i == int((t * 8) % 6) else 0
+            rrect(ctx, bx - 38, cy - h / 2 - 8 * kk, 76, h, 20); _fill_grad(ctx, rgb(cc), cy - h / 2, cy + h / 2)
+            ctx.set_source_rgba(1, 1, 1, 0.8); ctx.arc(bx, cy - h / 2 + 30, 8, 0, 2 * math.pi); ctx.fill(); ctx.arc(bx, cy + h / 2 - 30, 8, 0, 2 * math.pi); ctx.fill()
+        face(ctx, 0, 205, 80, t, mouth=mouth, seed=seed)
+        ctx.save(); ctx.translate(200, -230); ctx.rotate(-0.4 + 0.5 * hit)   # baqueta
+        ctx.set_source_rgba(*rgb('#c98a55')); ctx.set_line_width(14); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.move_to(0, 0); ctx.line_to(-140, 120); ctx.stroke()
+        ball(ctx, -140, 120, 28, '#ff9ad5'); ctx.restore()
+    elif kind == 'maracas':
+        for sx, cc in ((-1, '#ff9f1c'), (1, '#7ed957')):
+            a = sx * 0.35 + 0.25 * hit * math.sin(t * 18 + sx)
+            ctx.save(); ctx.translate(sx * 150, 160); ctx.rotate(a)
+            shadow(ctx, 0, 60, 90, 0.12)
+            ctx.set_source_rgba(*rgb('#c98a55')); rrect(ctx, -22, -150, 44, 190, 20); ctx.fill()
+            ball(ctx, 0, -280, 150, cc)
+            ctx.set_source_rgba(1, 1, 1, 0.85)
+            for k in range(5): ctx.arc(-90 + k * 45, -200 - 25 * math.sin(k), 11, 0, 2 * math.pi); ctx.fill()
+            face(ctx, 0, -300, 115, t, mouth=mouth, seed=seed + (sx > 0))
+            ctx.restore()
+    elif kind == 'trompeta':
+        c = rgb('#ffc93c')
+        ctx.save(); ctx.rotate(-0.12)
+        rrect(ctx, -330, -32, 380, 64, 32); _fill_grad(ctx, c, -32, 32)
+        ball(ctx, -340, 0, 34, darker(c, 0.1))
+        for k in range(3): ctx.set_source_rgba(*darker(c, 0.15)); rrect(ctx, -220 + k * 62, -110, 36, 80, 14); ctx.fill(); ball(ctx, -202 + k * 62, -118, 26, '#ffe9a8')
+        ctx.move_to(30, -32); ctx.curve_to(110, -40, 140, -150, 170, -175); ctx.line_to(170, 175); ctx.curve_to(140, 150, 110, 40, 30, 32); ctx.close_path(); _fill_grad(ctx, c, -175, 175)
+        ctx.restore()
+        k = 1 + 0.05 * hit
+        ctx.save(); ctx.translate(195, -24); ctx.scale(0.55 * k, 1.0 * k); ball(ctx, 0, 0, 180, lighter(c, 0.1)); ctx.restore()
+        face(ctx, 195, -24, 85, t, mouth=mouth, seed=seed, eye_dx=0.3)
+    elif kind == 'campanita':
+        sw = 0.25 * hit * math.sin(t * 7)
+        ctx.save(); ctx.translate(0, -260); ctx.rotate(sw)
+        ctx.set_source_rgba(*rgb('#ff5c8a')); ctx.set_line_width(18); ctx.arc(0, -10, 40, math.pi, 2 * math.pi); ctx.stroke()
+        ball(ctx, 0, 420, 50, '#ffb3c6')
+        ctx.move_to(-230, 380); ctx.curve_to(-200, 300, -190, 60, -150, 20); ctx.curve_to(-80, -40, 80, -40, 150, 20)
+        ctx.curve_to(190, 60, 200, 300, 230, 380); ctx.curve_to(120, 420, -120, 420, -230, 380); ctx.close_path(); _fill_grad(ctx, rgb('#ffd23f'), -40, 400)
+        ctx.set_source_rgba(*rgb('#ff5c8a')); ctx.move_to(-220, 340); ctx.curve_to(-110, 375, 110, 375, 220, 340); ctx.set_line_width(22); ctx.stroke()
+        face(ctx, 0, 200, 110, t, mouth=mouth, seed=seed)
+        ctx.restore()
+    ctx.restore()
+
+def umbrella(ctx, x, y, r, color='#ff7aa8', tilt=0.0):
+    """paraguas abierto; (x, y) = punta de arriba"""
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt)
+    ctx.set_source_rgba(*rgb('#8a6a8a')); ctx.set_line_width(r * 0.06); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.move_to(0, 0); ctx.line_to(0, r * 1.35); ctx.arc_negative(-r * 0.14, r * 1.35, r * 0.14, 0, math.pi); ctx.stroke()
+    ctx.move_to(-r, r * 0.55); ctx.curve_to(-r, -r * 0.05, -r * 0.4, -r * 0.05 + 0, 0, -r * 0.05)
+    ctx.curve_to(r * 0.4, -r * 0.05, r, -r * 0.05, r, r * 0.55)
+    for i in range(4): ctx.curve_to(r - (i + 0.5) * r / 2, r * 0.38, r - (i + 0.5) * r / 2, r * 0.38, r - (i + 1) * r / 2, r * 0.55)
+    ctx.close_path(); _fill_grad(ctx, rgb(color), -r * 0.05, r * 0.55)
+    ctx.set_source_rgba(1, 1, 1, 0.35)
+    for sx in (-0.5, 0.5): ctx.move_to(0, -r * 0.03); ctx.curve_to(sx * r * 0.6, r * 0.1, sx * r * 1.0, r * 0.3, sx * r, r * 0.5); ctx.set_line_width(r * 0.04); ctx.stroke()
+    ctx.restore()
+
+def raindrop(ctx, x, y, r, a=1.0, color='#4da8ff'):
+    ctx.set_source_rgba(*rgb(color, a)); ctx.move_to(x, y - r * 1.6); ctx.curve_to(x + r * 0.4, y - r * 0.8, x + r, y - r * 0.2, x + r, y + r * 0.2)
+    ctx.arc(x, y + r * 0.2, r, 0, math.pi); ctx.curve_to(x - r, y - r * 0.2, x - r * 0.4, y - r * 0.8, x, y - r * 1.6); ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, 0.6 * a); ctx.arc(x - r * 0.35, y + r * 0.05, r * 0.22, 0, 2 * math.pi); ctx.fill()
+
+def puddle(ctx, x, y, w, t, ripple=-1.0, color='#7cc6fe'):
+    """charco ovalado; ripple = segundos desde el último salto (anillos suaves)"""
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.25); ball(ctx, 0, 0, w, color); ctx.restore()
+    if 0 <= ripple < 1.2:
+        k = ease(ripple / 1.2)
+        for j in (0, 1):
+            kk = clamp(k - j * 0.25)
+            ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.25); ctx.set_source_rgba(1, 1, 1, 0.7 * (1 - kk)); ctx.set_line_width(14)
+            ctx.arc(0, 0, w * (0.3 + 0.6 * kk), 0, 2 * math.pi); ctx.restore(); ctx.stroke()
+
+def rainbow(ctx, x, y, R, k=1.0, a=1.0):
+    """arcoíris que crece de izquierda a derecha (k 0..1)"""
+    cols = ['#ff6b6b', '#ffa94d', '#ffd93d', '#7ed957', '#4dabf7', '#9775fa']
+    ctx.set_line_width(R * 0.09); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i, cc in enumerate(cols):
+        ctx.set_source_rgba(*rgb(cc, 0.92 * a)); ctx.arc(x, y, R - i * R * 0.09, math.pi, math.pi + math.pi * max(0.001, k)); ctx.stroke()
+
+def rain_cloud(ctx, x, y, s, t, mouth=0.0, color='#ffffff', seed=0):
+    """nube con carita (llueve de ella)"""
+    c = rgb(color)
+    for dx, dy, r in ((-150, 20, 105), (0, -50, 150), (150, 15, 110), (60, 60, 100), (-70, 60, 100)): ball(ctx, x + dx * s, y + dy * s, r * s, c, shade=False)
+    face(ctx, x, y + 10 * s, 110 * s, t, mouth=mouth, seed=seed)
+
+def bathtub(ctx, x, y, s, t, front=True):
+    """bañera con patitas; front=False dibuja el agua de atrás, front=True el frente (dibujar al personaje en el medio)"""
+    if not front:
+        ctx.set_source_rgba(*rgb('#bfe8ff')); ctx.save(); ctx.translate(x, y - 150 * s); ctx.scale(1, 0.2); ctx.arc(0, 0, 400 * s, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+        return
+    for sx in (-1, 1):
+        ctx.set_source_rgba(*rgb('#ffb703')); ctx.arc(x + sx * 300 * s, y + 175 * s, 38 * s, 0, 2 * math.pi); ctx.fill()
+    ctx.move_to(x - 430 * s, y - 150 * s); ctx.line_to(x + 430 * s, y - 150 * s); ctx.curve_to(x + 420 * s, y + 120 * s, x + 330 * s, y + 175 * s, x + 220 * s, y + 175 * s)
+    ctx.line_to(x - 220 * s, y + 175 * s); ctx.curve_to(x - 330 * s, y + 175 * s, x - 420 * s, y + 120 * s, x - 430 * s, y - 150 * s); ctx.close_path()
+    _fill_grad(ctx, rgb('#ffffff'), y - 150 * s, y + 175 * s)
+    rrect(ctx, x - 450 * s, y - 175 * s, 900 * s, 50 * s, 25 * s); ctx.set_source_rgba(*rgb('#f4f8ff')); ctx.fill()
+    ctx.set_source_rgba(*rgb('#7cc6fe', 0.6))
+    for i in range(5): ctx.arc(x - 250 * s + i * 125 * s, y + 20 * s, 18 * s, 0, 2 * math.pi); ctx.fill()
+
+def foam(ctx, x, y, s, n=7, seed=0, a=1.0):
+    """montoncito de espuma"""
+    for i in range(n):
+        ang = i * 2.4 + seed; rr = 60 * s * (0.6 + 0.4 * ((i * 0.618 + seed) % 1))
+        ctx.set_source_rgba(1, 1, 1, 0.95 * a); ctx.arc(x + math.cos(ang) * 70 * s * (i / n), y + math.sin(ang) * 30 * s * (i / n) - 10 * s * (i % 3), rr, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgba(0.8, 0.92, 1, 0.5 * a); ctx.arc(x + math.cos(ang) * 70 * s * (i / n) + rr * 0.3, y + math.sin(ang) * 30 * s * (i / n) - 10 * s * (i % 3) + rr * 0.3, rr * 0.3, 0, 2 * math.pi); ctx.fill()
+
+def droplets(ctx, x, y, t0, t, n=7, spread=260, color='#7cc6fe', seed=0):
+    """salpicadura suave: gotitas que saltan en arco y caen (sin destello)"""
+    a = t - t0
+    if a < 0 or a > 1.1: return
+    for i in range(n):
+        ang = -math.pi / 2 + (i / (n - 1) - 0.5) * 2.2; v = spread * (0.8 + 0.4 * ((i * 0.37 + seed) % 1))
+        px = x + math.cos(ang) * v * a * 1.4; py = y + math.sin(ang) * v * a * 1.6 + 500 * a * a
+        raindrop(ctx, px, py, 16, (1 - ease((a - 0.6) / 0.5)), color)

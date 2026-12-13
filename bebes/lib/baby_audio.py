@@ -190,3 +190,60 @@ def musicbox(f, d=1.6, g=1.0):
     t = _t(d); y = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t / 0.2) + 0.12 * np.sin(2 * np.pi * f * 4.2 * t) * np.exp(-t / 0.05)
     return fade(y * np.exp(-t / 0.7), 0.002, 0.2) * g
 INSTR['box'] = musicbox
+
+
+# ------------------------------------------------------------------ voz de Lalo y sonidos nuevos (2026-12-13, tanda B)
+VO['L'] = ('es-MX-DaliaNeural', '-4%', '+26Hz', 'dry', 1.0, 'n')     # Lalo, osito: vocecita dulce (distinta de Pompi)
+def sfx_drum(n=3, gap=0.42, g=1.0):
+    """tambor suave: bum, bum, bum"""
+    o = np.zeros(int((n * gap + 0.8) * SR))
+    for i in range(n):
+        t = _t(0.6); y = np.sin(2 * np.pi * np.cumsum(95 + 60 * np.exp(-t * 18)) / SR) * np.exp(-t / 0.22) + nb(0.6, 200, 1500, 0.03, 0.25)[:len(t)]
+        s = int(i * gap * SR); o[s:s + len(y)] += y * 0.4
+    return reverb(o * g, 0.7, 0.18, seed=101)
+def sfx_xylo_run(key='C', g=1.0, up=True):
+    o = np.zeros(int(2.0 * SR)); notes = [0, 2, 4, 5, 7, 9, 11, 12]
+    for i, d in enumerate(notes if up else notes[::-1]):
+        y = xylo(hz(midi(key, 5) + d), 0.7, 0.35); s = int(i * 0.13 * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return reverb(o * g, 0.8, 0.2, seed=102)
+def sfx_maracas(n=6, g=1.0):
+    o = np.zeros(int((n * 0.2 + 0.5) * SR))
+    for i in range(n):
+        y = nb(0.12, 4000, 11000, 0.03 if i % 2 == 0 else 0.05, 0.5 if i % 2 == 0 else 0.35); s = int(i * 0.2 * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return reverb(o * g, 0.5, 0.12, seed=103)
+def brass(f, d=0.5, g=1.0):
+    t = _t(d); y = sum(np.sin(2 * np.pi * f * k * t + 0.3 * np.sin(2 * np.pi * 5 * t)) / k ** 1.1 for k in range(1, 9))
+    env = np.minimum(1, t / 0.06) * np.minimum(1, (d - t) / 0.12).clip(0, 1)
+    return lp(y * env, 2600) * 0.18 * g
+def sfx_trumpet(key='C', g=1.0):
+    """tu-tu-tuuu suave"""
+    o = np.zeros(int(2.0 * SR))
+    for at, d, deg in ((0, 0.28, 0), (0.33, 0.28, 4), (0.66, 0.8, 7)):
+        y = brass(hz(midi(key, 4) + deg), d); s = int(at * SR); o[s:s + len(y)] += y
+    return reverb(o * g, 0.9, 0.2, seed=104)
+def sfx_bell_ring(key='C', g=1.0, n=4):
+    o = np.zeros(int((n * 0.3 + 1.6) * SR))
+    for i in range(n):
+        y = bell(hz(midi(key, 6) + (0 if i % 2 == 0 else 4)), 1.4, 0.3); s = int(i * 0.3 * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return reverb(o * g, 1.0, 0.25, seed=105)
+def sfx_drip(f=1400, g=1.0):
+    """plic: gotita"""
+    t = _t(0.15); y = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.8 * t / 0.15)) / SR) * np.exp(-t / 0.035)
+    return reverb(y * 0.3 * g, 0.4, 0.15, seed=106)
+def rain_bed(dur, g=1.0, seed=7):
+    """lluvia suave de fondo (sin truenos)"""
+    r = np.random.default_rng(seed); y = bp(r.standard_normal((int(dur * SR), 2)), 1200, 6000) * 0.05
+    return y * g
+def sfx_splash(g=1.0):
+    t = _t(0.5); y = bp(noise(0.5), 600, 3500) * np.exp(-t / 0.12) * np.minimum(1, t / 0.01)
+    return reverb(y * 0.5 * g, 0.5, 0.15, seed=107)
+def sfx_crack(n=3, g=1.0):
+    o = np.zeros(int((n * 0.25 + 0.4) * SR))
+    for i in range(n):
+        y = nb(0.05, 1500, 5000, 0.012, 0.4); s = int(i * 0.25 * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return reverb(o * g, 0.4, 0.12, seed=108)
+def sfx_steps(n=3, gap=0.45, g=1.0):
+    o = np.zeros(int((n * gap + 0.5) * SR))
+    for i in range(n):
+        y = soft_kick(1.0) * 1.4; s = int(i * gap * SR); o[s:s + len(y)] += y
+    return reverb(o * g, 0.5, 0.12, seed=109)
