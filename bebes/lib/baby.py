@@ -122,7 +122,7 @@ def ball(ctx, x, y, r, color, shade=True):
 def shadow(ctx, x, y, r, a=0.18):
     ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.22); ctx.set_source_rgba(0, 0, 0, a); ctx.arc(0, 0, r, 0, 2 * math.pi); ctx.fill(); ctx.restore()
 
-def critter(ctx, kind, x, y, r, t, mouth=0.0, color=None, seed=0, squash=None, tilt=None, wave=0.0, floor=True):
+def critter(ctx, kind, x, y, r, t, mouth=0.0, color=None, seed=0, squash=None, tilt=None, wave=0.0, floor=True, sleep=False):
     """Personajes redondos del canal y animalitos. kind: pompi, lalo, vaca, pato, oveja, cerdito, perrito, gato, pollito, gallina, plain"""
     bob = math.sin(t * 2.2 + seed) if squash is None else squash
     sq = 0.035 * bob
@@ -177,20 +177,22 @@ def critter(ctx, kind, x, y, r, t, mouth=0.0, color=None, seed=0, squash=None, t
     # alitas que saludan
     if kind in ('pompi', 'pollito', 'pato', 'gallina') or wave:
         for sx in (-1, 1):
-            ang = sx * (0.35 + (1.1 * wave * (0.5 + 0.5 * math.sin(t * 5)) if sx == 1 else 0))
+            ang = sx * (0.35 + (1.5 * wave * (0.55 + 0.45 * math.sin(t * 4.5)) if sx == 1 else 0))
             ctx.save(); ctx.translate(sx * r * 0.92, r * 0.15); ctx.rotate(-ang); ctx.scale(0.5, 1)
             ctx.set_source_rgba(*darker(col, 0.1)); ctx.arc(0, -r * 0.18, r * 0.3, 0, 2 * math.pi); ctx.fill(); ctx.restore()
     # ---- cara
     fy = 0.1 if kind == 'oveja' else 0
     face(ctx, 0, fy * r, r * (0.85 if kind == 'oveja' else 1), t, mouth=mouth if kind not in ('pato', 'pompi', 'pollito', 'gallina', 'cerdito', 'vaca', 'perrito') else 0, seed=seed,
-         cheeks=kind != 'oveja')
+         cheeks=kind != 'oveja', eyes_closed=sleep)
     if kind in ('pato', 'pompi', 'pollito', 'gallina'):    # pico que se abre
         o = mouth
         bw = 0.3 if kind == 'pato' else 0.18
         ctx.set_source_rgba(*rgb('#ff9f1c'))
-        ctx.save(); ctx.translate(0, r * 0.18); ctx.scale(1, 0.5); ctx.arc(0, -o * r * 0.1, bw * r, math.pi, 2 * math.pi); ctx.fill(); ctx.restore()
+        if o > 0.02:   # boca abierta (rosada) entre las dos mitades del pico: se nota que habla
+            ctx.save(); ctx.translate(0, r * 0.2 + o * r * 0.06); ctx.scale(1, max(0.15, o * 0.55)); ctx.set_source_rgba(0.55, 0.12, 0.2, 1); ctx.arc(0, 0, bw * r * 0.75, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+        ctx.save(); ctx.translate(0, r * 0.18); ctx.scale(1, 0.5); ctx.arc(0, -o * r * 0.2, bw * r, math.pi, 2 * math.pi); ctx.fill(); ctx.restore()
         ctx.set_source_rgba(*rgb('#f07c00'))
-        ctx.save(); ctx.translate(0, r * 0.18 + o * r * 0.1); ctx.scale(1, 0.4); ctx.arc(0, 0, bw * r * 0.9, 0, math.pi); ctx.fill(); ctx.restore()
+        ctx.save(); ctx.translate(0, r * 0.18 + o * r * 0.2); ctx.scale(1, 0.4); ctx.arc(0, 0, bw * r * 0.9, 0, math.pi); ctx.fill(); ctx.restore()
     if kind in ('vaca', 'cerdito', 'perrito'):
         sc = {'vaca': (0.36, '#ffc8d0'), 'cerdito': (0.25, '#ff8fab'), 'perrito': (0.12, '#3b2a2a')}[kind]
         sy = r * (0.32 if kind != 'perrito' else 0.12)
@@ -278,3 +280,160 @@ def sparkle(ctx, x, y, r, a=1.0, color='#fff6a5'):
 
 def fade_black(ctx, a):
     if a > 0: ctx.set_source_rgba(1, 1, 1, a); ctx.paint()
+
+# ------------------------------------------------------------------ piezas nuevas (2026-12-13): vehículos, frutas, luna, burbujas
+def rrect(ctx, x, y, w, h, k):
+    """rectángulo redondeado con esquina superior izquierda en (x, y)"""
+    k = min(k, w / 2, h / 2); ctx.new_sub_path()
+    ctx.arc(x + w - k, y + k, k, -math.pi / 2, 0); ctx.arc(x + w - k, y + h - k, k, 0, math.pi / 2)
+    ctx.arc(x + k, y + h - k, k, math.pi / 2, math.pi); ctx.arc(x + k, y + k, k, math.pi, 1.5 * math.pi); ctx.close_path()
+
+def _fill_grad(ctx, c, y0, y1):
+    g = cairo.LinearGradient(0, y0, 0, y1); g.add_color_stop_rgba(0, *lighter(c, 0.3)); g.add_color_stop_rgba(1, *darker(c, 0.12))
+    ctx.set_source(g); ctx.fill()
+
+def wheel(ctx, x, y, r, t, speed=1.0):
+    ctx.set_source_rgba(*rgb('#3d3a4a')); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(*rgb('#d9d6e3')); ctx.arc(x, y, r * 0.5, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(*rgb('#9c98ad')); ctx.set_line_width(r * 0.12)
+    for i in range(3):
+        a = t * 3 * speed + i * 2 * math.pi / 3
+        ctx.move_to(x, y); ctx.line_to(x + r * 0.45 * math.cos(a), y + r * 0.45 * math.sin(a)); ctx.stroke()
+
+def vehicle(ctx, kind, x, y, s, t, color=None, mouth=0.0, seed=0, moving=True):
+    """auto, colectivo, tren, avion, barco — mirando a la derecha, con carita. (x, y) = centro; s = escala (1 ≈ 300 px de ancho)"""
+    C = {'auto': '#ff5c5c', 'colectivo': '#ffb703', 'tren': '#4d96ff', 'avion': '#f4f7ff', 'barco': '#ff7aa8'}
+    c = rgb(color or C[kind]); bob = 4 * s * math.sin(t * 6 + seed) if moving and kind in ('auto', 'colectivo', 'tren') else 0
+    ctx.save(); ctx.translate(x, y + bob); ctx.scale(s, s)
+    if kind == 'auto':
+        shadow(ctx, 0, 95, 170, 0.15)
+        rrect(ctx, -75, -105, 150, 80, 40); ctx.set_source_rgba(*lighter(c, 0.1)); ctx.fill()
+        ctx.set_source_rgba(*rgb('#cdeeff')); rrect(ctx, -55, -90, 50, 55, 18); ctx.fill(); rrect(ctx, 5, -90, 50, 55, 18); ctx.fill()
+        rrect(ctx, -160, -45, 320, 110, 50); _fill_grad(ctx, c, -45, 65)
+        ctx.set_source_rgba(*rgb('#fff3b0')); ctx.arc(150, 5, 14, 0, 2 * math.pi); ctx.fill()
+        face(ctx, 85, 5, 70, t, mouth=mouth, seed=seed)
+        wheel(ctx, -95, 65, 42, t); wheel(ctx, 95, 65, 42, t)
+    elif kind == 'colectivo':
+        shadow(ctx, 0, 110, 210, 0.15)
+        rrect(ctx, -200, -130, 400, 210, 45); _fill_grad(ctx, c, -130, 80)
+        ctx.set_source_rgba(*rgb('#cdeeff'))
+        for i in range(3): rrect(ctx, -180 + i * 95, -110, 80, 70, 16); ctx.fill()
+        rrect(ctx, 105, -110, 80, 95, 16); ctx.fill()
+        ctx.set_source_rgba(*darker(c, 0.15)); ctx.rectangle(-200, 0, 400, 14); ctx.fill()
+        face(ctx, 145, 35, 60, t, mouth=mouth, seed=seed, eye_y=-0.15)
+        wheel(ctx, -120, 80, 44, t); wheel(ctx, 120, 80, 44, t)
+    elif kind == 'tren':
+        shadow(ctx, -40, 112, 260, 0.15)
+        # vagón
+        rrect(ctx, -300, -60, 170, 140, 26); _fill_grad(ctx, rgb('#ffb703'), -60, 80)
+        ctx.set_source_rgba(*rgb('#cdeeff')); rrect(ctx, -280, -40, 55, 50, 12); ctx.fill(); rrect(ctx, -205, -40, 55, 50, 12); ctx.fill()
+        wheel(ctx, -265, 85, 30, t); wheel(ctx, -165, 85, 30, t)
+        ctx.set_source_rgba(*rgb('#6b6880')); ctx.rectangle(-135, 40, 40, 12); ctx.fill()
+        # locomotora
+        rrect(ctx, -100, -150, 110, 230, 26); _fill_grad(ctx, darker(c, 0.05), -150, 80)
+        ctx.set_source_rgba(*rgb('#cdeeff')); rrect(ctx, -82, -130, 74, 60, 14); ctx.fill()
+        rrect(ctx, 0, -40, 180, 120, 50); _fill_grad(ctx, c, -40, 80)
+        ctx.set_source_rgba(*darker(c, 0.3)); rrect(ctx, 95, -110, 46, 75, 12); ctx.fill()
+        face(ctx, 110, 25, 55, t, mouth=mouth, seed=seed)
+        wheel(ctx, -50, 85, 36, t); wheel(ctx, 60, 85, 30, t); wheel(ctx, 140, 85, 30, t)
+        if moving:   # humito redondo, lento
+            for i in range(4):
+                ph = (t * 0.6 + i / 4) % 1
+                ctx.set_source_rgba(1, 1, 1, 0.75 * (1 - ph)); ctx.arc(118 - ph * 120, -125 - ph * 170, 18 + 30 * ph, 0, 2 * math.pi); ctx.fill()
+    elif kind == 'avion':
+        ctx.rotate(-0.05 + 0.03 * math.sin(t * 1.5))
+        ctx.set_source_rgba(*rgb('#ff6b6b')); ctx.move_to(-170, -20); ctx.line_to(-215, -125); ctx.line_to(-160, -125); ctx.line_to(-110, -25); ctx.close_path(); ctx.fill()
+        ctx.save(); ctx.scale(1, 0.36); ctx.arc(0, 0, 220, 0, 2 * math.pi); ctx.restore(); _fill_grad(ctx, c, -80, 80)
+        ctx.set_source_rgba(*rgb('#4d96ff'))
+        for i in range(4): ctx.arc(-110 + i * 45, -12, 14, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgba(*rgb('#ff6b6b')); ctx.move_to(-40, 20); ctx.line_to(30, 20); ctx.line_to(-30, 125); ctx.line_to(-85, 125); ctx.close_path(); ctx.fill()
+        face(ctx, 150, 0, 52, t, mouth=mouth, seed=seed, cheeks=True)
+    elif kind == 'barco':
+        ctx.rotate(0.05 * math.sin(t * 1.4))
+        ctx.set_source_rgba(*rgb('#ffffff')); rrect(ctx, -90, -150, 170, 110, 22); ctx.fill()
+        ctx.set_source_rgba(*rgb('#4d96ff')); ctx.arc(-45, -100, 18, 0, 2 * math.pi); ctx.fill(); ctx.arc(10, -100, 18, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgba(*rgb('#ffb703')); rrect(ctx, 20, -230, 45, 90, 10); ctx.fill()
+        ctx.move_to(-220, -45); ctx.line_to(230, -45); ctx.curve_to(200, 40, 170, 70, 130, 70); ctx.line_to(-150, 70); ctx.curve_to(-190, 70, -205, 20, -220, -45); ctx.close_path()
+        _fill_grad(ctx, c, -45, 70)
+        face(ctx, 40, 10, 62, t, mouth=mouth, seed=seed)
+    ctx.restore()
+
+def water(ctx, y, t, color='#5ec4ff'):
+    for k, (cc, a) in enumerate(((lighter(rgb(color), 0.2), 0.9), (rgb(color), 1.0))):
+        ctx.move_to(0, y + k * 40)
+        for xx in range(0, W + 30, 30): ctx.line_to(xx, y + k * 40 + 14 * math.sin(xx / 90 + t * (1.2 + 0.4 * k) + k))
+        ctx.line_to(W, H); ctx.line_to(0, H); ctx.close_path(); ctx.set_source_rgba(cc[0], cc[1], cc[2], a); ctx.fill()
+
+def fruit(ctx, kind, x, y, r, t, mouth=0.0, seed=0):
+    """manzana, banana, naranja, uva, pera, frutilla — con carita"""
+    ctx.save(); ctx.translate(x, y)
+    leaf = lambda lx, ly, a, sz: (ctx.save(), ctx.translate(lx, ly), ctx.rotate(a), ctx.scale(1, 0.5), ctx.set_source_rgba(*rgb('#55c36a')), ctx.arc(0, 0, sz, 0, 2 * math.pi), ctx.fill(), ctx.restore())
+    stem = lambda sx, sy, h: (ctx.set_source_rgba(*rgb('#8a5a3c')), ctx.set_line_width(r * 0.09), ctx.set_line_cap(cairo.LINE_CAP_ROUND), ctx.move_to(sx, sy), ctx.curve_to(sx, sy - h * 0.5, sx + h * 0.2, sy - h, sx + h * 0.25, sy - h), ctx.stroke())
+    fy = 0.05
+    if kind == 'manzana':
+        stem(0, -r * 0.8, r * 0.4); leaf(r * 0.3, -r * 1.05, -0.5, r * 0.28)
+        c = rgb('#ff4d5e'); ball(ctx, -r * 0.3, 0, r * 0.82, c); ball(ctx, r * 0.3, 0, r * 0.82, c); ball(ctx, 0, r * 0.08, r * 0.85, c)
+    elif kind == 'naranja':
+        stem(0, -r * 0.9, r * 0.2); leaf(r * 0.28, -r * 0.98, -0.4, r * 0.28)
+        ball(ctx, 0, 0, r, '#ff9f1c')
+        ctx.set_source_rgba(1, 1, 1, 0.18)
+        for i in range(9): a = i * 2.4; ctx.arc(r * 0.6 * math.cos(a), r * 0.6 * math.sin(a) * 0.9, r * 0.03, 0, 2 * math.pi); ctx.fill()
+    elif kind == 'pera':
+        stem(0, -r * 1.25, r * 0.35); leaf(r * 0.25, -r * 1.4, -0.6, r * 0.24)
+        c = rgb('#a8d84e'); ball(ctx, 0, -r * 0.62, r * 0.6, c); ball(ctx, 0, r * 0.15, r * 0.92, c); fy = 0.2
+    elif kind == 'uva':
+        stem(0, -r * 1.05, r * 0.3); leaf(r * 0.3, -r * 1.1, -0.4, r * 0.3)
+        for (dx, dy) in ((-0.5, -0.65), (0, -0.7), (0.5, -0.65), (-0.75, -0.15), (-0.25, -0.2), (0.25, -0.2), (0.75, -0.15), (-0.5, 0.3), (0, 0.32), (0.5, 0.3), (-0.25, 0.75), (0.25, 0.75)):
+            ball(ctx, dx * r, dy * r, r * 0.33, '#9b5de5')
+        fy = 0.0
+    elif kind == 'banana':
+        c = rgb('#ffd93d')
+        ctx.move_to(-r * 1.15, -r * 0.55)
+        ctx.curve_to(-r * 0.9, r * 0.95, r * 0.9, r * 0.95, r * 1.15, -r * 0.55)
+        ctx.curve_to(r * 0.6, r * 0.25, -r * 0.6, r * 0.25, -r * 1.15, -r * 0.55); ctx.close_path()
+        g = cairo.LinearGradient(0, -r * 0.5, 0, r * 0.8); g.add_color_stop_rgba(0, *lighter(c, 0.3)); g.add_color_stop_rgba(1, *darker(c, 0.15)); ctx.set_source(g); ctx.fill()
+        ctx.set_source_rgba(*rgb('#6b4b2a')); ctx.arc(-r * 1.13, -r * 0.55, r * 0.07, 0, 2 * math.pi); ctx.fill(); ctx.arc(r * 1.13, -r * 0.55, r * 0.07, 0, 2 * math.pi); ctx.fill()
+        face(ctx, 0, r * 0.38, r * 0.45, t, mouth=mouth, seed=seed, eye_y=-0.15); ctx.restore(); return
+    elif kind == 'frutilla':
+        c = rgb('#ff3d6e'); ctx.move_to(0, r * 1.0); ctx.curve_to(-r * 1.3, r * 0.1, -r * 1.0, -r * 0.95, 0, -r * 0.8); ctx.curve_to(r * 1.0, -r * 0.95, r * 1.3, r * 0.1, 0, r * 1.0)
+        _fill_grad(ctx, c, -r, r)
+        ctx.set_source_rgba(*rgb('#ffe6a0'))
+        for i in range(10): a = i * 2.3; ctx.arc(r * 0.55 * math.cos(a), r * 0.15 + r * 0.45 * math.sin(a), r * 0.035, 0, 2 * math.pi); ctx.fill()
+        for i in range(5): leaf(r * 0.3 * math.cos(i * 1.25 + 0.6), -r * 0.82 + r * 0.05 * math.sin(i * 1.25), i * 1.25, r * 0.22)
+    face(ctx, 0, fy * r, r * 0.72, t, mouth=mouth, seed=seed)
+    ctx.restore()
+
+def moon(ctx, x, y, r, t, sleepy=True, bg='#23285e'):
+    g = cairo.RadialGradient(x, y, r * 0.8, x, y, r * 1.9); g.add_color_stop_rgba(0, *rgb('#fff6c4', 0.35)); g.add_color_stop_rgba(1, *rgb('#fff6c4', 0))
+    ctx.set_source(g); ctx.arc(x, y, r * 1.9, 0, 2 * math.pi); ctx.fill()
+    ball(ctx, x, y, r, '#fff1a8')
+    ctx.set_source_rgba(*rgb('#f3dc7a', 0.6))
+    for dx, dy, rr in ((-0.4, -0.35, 0.14), (0.45, 0.4, 0.1), (0.35, -0.45, 0.08)): ctx.arc(x + dx * r, y + dy * r, rr * r, 0, 2 * math.pi); ctx.fill()
+    face(ctx, x, y + r * 0.05, r * 0.75, t, seed=4, eyes_closed=sleepy)
+
+def twinkle_star(ctx, x, y, r, t, seed=0, color='#ffe27a'):
+    """estrellita que brilla despacito (sin parpadeo rápido)"""
+    k = 0.85 + 0.15 * math.sin(t * 1.2 + seed * 1.7)
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.set_source_rgba(*rgb(color, 0.9)); shape_path(ctx, 'estrella', 0, 0, r); ctx.fill(); ctx.restore()
+
+def bubble(ctx, x, y, r, t, seed=0, a=1.0):
+    """burbuja transparente con brillo y tornasol suave (bien visible sobre fondos claros)"""
+    g = cairo.RadialGradient(x, y, r * 0.2, x, y, r)
+    g.add_color_stop_rgba(0, 0.85, 0.95, 1.0, 0.10 * a); g.add_color_stop_rgba(0.75, 0.7, 0.85, 1.0, 0.22 * a); g.add_color_stop_rgba(1, 0.55, 0.75, 1.0, 0.45 * a)
+    ctx.set_source(g); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, 0.75 * a); ctx.set_line_width(max(2.5, r * 0.04)); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.stroke()
+    ctx.set_line_width(max(3, r * 0.07))
+    for i, col in enumerate(('#ff7fc8', '#5fd3ff', '#9be86a')):
+        ctx.set_source_rgba(*rgb(col, 0.8 * a)); a0 = t * 0.6 + seed + i * 2.1
+        ctx.arc(x, y, r * (0.93 - i * 0.02), a0, a0 + 1.4); ctx.stroke()
+    ctx.set_source_rgba(1, 1, 1, 0.9 * a); ctx.save(); ctx.translate(x - r * 0.4, y - r * 0.42); ctx.rotate(-0.7); ctx.scale(1, 0.55); ctx.arc(0, 0, r * 0.22, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.arc(x + r * 0.45, y + r * 0.4, r * 0.08, 0, 2 * math.pi); ctx.fill()
+
+def glow_ring(ctx, x, y, r, t, color='#fff27a'):
+    """aro de luz suave para señalar algo (late despacio)"""
+    k = 1 + 0.06 * math.sin(t * 3)
+    g = cairo.RadialGradient(x, y, r * 0.6 * k, x, y, r * 1.15 * k)
+    g.add_color_stop_rgba(0, *rgb(color, 0)); g.add_color_stop_rgba(0.6, *rgb(color, 0.55)); g.add_color_stop_rgba(1, *rgb(color, 0))
+    ctx.set_source(g); ctx.arc(x, y, r * 1.15 * k, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, 0.9); ctx.set_line_width(max(4, r * 0.08)); ctx.arc(x, y, r * 0.85 * k, 0, 2 * math.pi); ctx.stroke()
+    ctx.set_source_rgba(*rgb(color, 1.0)); ctx.set_line_width(max(2, r * 0.035)); ctx.arc(x, y, r * 0.85 * k, 0, 2 * math.pi); ctx.stroke()

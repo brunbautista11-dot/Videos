@@ -134,6 +134,11 @@ def mix_baby(tl, dur, beds, voice_db=-16, bed_db=-24, sfx_db=-20, duck=0.35):
     m = bed * dk[:, None] + vo + fxb
     m = fade(m, 0.3, 1.2)
     m = np.tanh(m * 1.2) / np.tanh(1.2) * 0.9          # limitador suave: nada de golpes
+    # control (notas 12/12): ninguna línea debe empezar antes de que termine la anterior
+    ls = sorted(tl.lines, key=lambda l: l['start'])
+    for a, b in zip(ls, ls[1:]):
+        if b['start'] < a['end'] - 0.02: print(f"  !! SE PISAN: '{a['text']}' termina {a['end']:.2f} y '{b['text']}' empieza {b['start']:.2f}")
+    if ls and ls[0]['start'] > 1.5: print(f"  !! la primera voz empieza tarde ({ls[0]['start']:.2f} s): que se hable en el primer segundo")
     wav = os.path.join(ac.OUT, tl.name + '.wav')
     wavfile.write(wav, SR, (np.clip(m, -1, 1) * 32767).astype(np.int16))
     json.dump(dict(dur=dur, lines=tl.lines, marks=tl.marks), open(os.path.join(ac.OUT, tl.name + '.json'), 'w'), ensure_ascii=False, indent=1)
@@ -141,3 +146,47 @@ def mix_baby(tl, dur, beds, voice_db=-16, bed_db=-24, sfx_db=-20, duck=0.35):
     for l in tl.lines: print(f"  {l['start']:6.2f}-{l['end']:6.2f} {l['spk']:3s} {l['text']}")
     print('  marks', tl.marks)
     return wav
+
+
+# ------------------------------------------------------------------ efectos nuevos (2026-12-13), todos suaves
+def _env(d, a=0.02, r=0.08):
+    t = _t(d); return np.minimum(1, t / a) * np.minimum(1, (d - t) / r).clip(0, 1)
+def sfx_horn(n=2, f=520, g=1.0):
+    """bocina de juguete "bip bip" (dos notas cuadraditas suavizadas)"""
+    o = np.zeros(int((0.32 * n + 0.4) * SR))
+    for i in range(n):
+        d = 0.2; t = _t(d); y = np.tanh(2.5 * np.sin(2 * np.pi * f * t)) + 0.6 * np.tanh(2.5 * np.sin(2 * np.pi * f * 1.26 * t))
+        y = lp(y * _env(d, 0.01, 0.05), 2500) * 0.22 * g; s = int(i * 0.3 * SR); o[s:s + len(y)] += y
+    return reverb(o, 0.5, 0.15, seed=94)
+def sfx_bus(g=1.0):
+    d = 0.9; t = _t(d); y = sum(np.tanh(2 * np.sin(2 * np.pi * f * t)) for f in (233, 294)) * _env(d, 0.03, 0.2)
+    return reverb(lp(y, 1800) * 0.16 * g, 0.6, 0.15, seed=95)
+def sfx_train(d=2.0, g=1.0):
+    """chucu-chucu suave + silbato dulce"""
+    o = np.zeros(int((d + 1.2) * SR)); k = 0
+    while k * 0.25 < d:
+        y = nb(0.16, 300, 2200, 0.05, 0.5 if k % 2 == 0 else 0.3); s = int(k * 0.25 * SR); o[s:s + len(y)] += y; k += 1
+    tt = _t(0.9); w = (np.sin(2 * np.pi * 880 * tt) + 0.5 * np.sin(2 * np.pi * 1108 * tt)) * _env(0.9, 0.08, 0.3) * 0.18
+    s = int(d * SR); o[s:s + len(w)] += w
+    return reverb(o * g, 0.8, 0.2, seed=96)
+def sfx_plane(d=2.2, g=1.0):
+    n = noise(d); y = bp(n, 300, 1400) * np.sin(np.pi * _t(d) / d) ** 2
+    t = _t(d); y += 0.15 * np.sin(2 * np.pi * np.cumsum(180 + 60 * t / d) / SR) * np.sin(np.pi * t / d)
+    return reverb(y * 0.25 * g, 1.0, 0.25, seed=97)
+def sfx_ship(g=1.0):
+    d = 1.4; t = _t(d); y = (np.sin(2 * np.pi * 147 * t) + 0.5 * np.sin(2 * np.pi * 294 * t) + 0.25 * np.sin(2 * np.pi * 220 * t)) * _env(d, 0.15, 0.4)
+    return reverb(y * 0.22 * g, 1.2, 0.25, seed=98)
+def sfx_motor(d=1.4, g=1.0):
+    """brum-brum de juguete"""
+    t = _t(d); f = 70 + 25 * np.sin(2 * np.pi * 1.4 * t) ** 2
+    y = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t)) * _env(d, 0.1, 0.3)
+    return reverb(lp(y, 900) * 0.25 * g, 0.5, 0.12, seed=99)
+def sfx_bubbles(n=5, g=1.0, seed=3):
+    r = np.random.default_rng(seed); o = np.zeros(int((n * 0.22 + 0.6) * SR))
+    for i in range(n):
+        y = sfx_pop(500 + r.integers(0, 500), 0.7 * g)[:, 0]; s = int((i * 0.22 + r.uniform(0, 0.08)) * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return o
+def musicbox(f, d=1.6, g=1.0):
+    t = _t(d); y = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t / 0.2) + 0.12 * np.sin(2 * np.pi * f * 4.2 * t) * np.exp(-t / 0.05)
+    return fade(y * np.exp(-t / 0.7), 0.002, 0.2) * g
+INSTR['box'] = musicbox
