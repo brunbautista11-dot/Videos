@@ -36,3 +36,9 @@ Para canciones: poner cada línea en un compás con `tl.L(..., at=k*BAR, block=F
 - Audio: `sfx_horn, sfx_bus, sfx_train, sfx_plane, sfx_ship, sfx_motor, sfx_bubbles`, `lead='box'` (cajita de música).
 - `mix_baby` avisa si dos voces se pisan o si la primera voz empieza tarde.
 - El clon sin MP4 (sparse) necesita `git add --sparse` para agregar videos.
+
+## Agregado 2026-12-13 (tanda B)
+- `dino(ctx, 'cuello'|'cuernitos'|'rex'|'placas'|'bebe', x, y, s, t, neck=, step=)`, `egg(..., crack=, open_=)`.
+- `instrument(ctx, 'tambor'|'xilofon'|'maracas'|'trompeta'|'campanita', x, y, s, t, hit=)`, `note_glyph`.
+- Escondites: `bush`, `gift_box(lid=)`, `big_flower`. Lluvia: `rain_cloud`, `raindrop`, `umbrella`, `puddle(ripple=)`, `rainbow(k=)`. Baño: `bathtub(front=)`, `foam`, `droplets`.
+- Voz `L` = Lalo. Audio: `sfx_drum, sfx_xylo_run, sfx_maracas, sfx_trumpet, sfx_bell_ring, sfx_drip, rain_bed, sfx_splash, sfx_crack, sfx_steps`.

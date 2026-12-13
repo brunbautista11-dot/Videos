@@ -1,7 +1,7 @@
 {
   "personajes": {
     "Pompi": "pollito redondo amarillo con copete, presentador del canal; voz A (es-AR-ElenaNeural aguda)",
-    "Lalo": "osito redondo celeste con orejitas rosadas, amigo de Pompi",
+    "Lalo": "osito redondo celeste con orejitas rosadas, amigo de Pompi; voz L (es-MX-DaliaNeural aguda) desde 2026-12-13 tanda B",
     "narradora": "voz M/MC (es-UY-ValentinaNeural), dulce, tipo mamá o maestra"
   },
   "motor": "bebes/lib (2D cairo, ver bebes/lib/README.md)",
@@ -70,6 +70,41 @@
       "tema": "partes de la carita (canción original ¿Dónde está?)",
       "titulo": "🐻 ¿Dónde están los ojitos? Canción de la carita #shorts",
       "hora": "11:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 6,
+      "tema": "cucú-tras (escondidas)",
+      "titulo": "👀 ¡Cucú... tras! Jugamos a escondernos con Pompi #shorts",
+      "hora": "12:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 7,
+      "tema": "a bañarse (canción original)",
+      "titulo": "🛁 ¡A bañarse! Splash, splash: canción del baño para bebés #shorts",
+      "hora": "13:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 8,
+      "tema": "instrumentos musicales",
+      "titulo": "🥁 ¡Bum, tilín, din don! Instrumentos musicales para bebés #shorts",
+      "hora": "14:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 9,
+      "tema": "día de lluvia (canción original Plic, plic, plic)",
+      "titulo": "☔ Plic, plic, plic: canción de la lluvia para bebés #shorts",
+      "hora": "15:00"
+    },
+    {
+      "fecha": "2026-12-13",
+      "n": 10,
+      "tema": "dinosaurios simpáticos",
+      "titulo": "🦕 ¡Hola, dinos! Dinosaurios tiernos para bebés #shorts",
+      "hora": "16:00"
     }
   ]
 }

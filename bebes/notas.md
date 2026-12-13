@@ -27,3 +27,21 @@ Para mejorar mañana:
 - Nuevo en el motor (baby.py): vehicle(auto/colectivo/tren/avion/barco), fruit(manzana/banana/naranja/uva/pera/frutilla), moon, twinkle_star, bubble, glow_ring, water, rrect, critter(sleep=True). Audio: sfx_horn, sfx_bus, sfx_train, sfx_plane, sfx_ship, sfx_motor, sfx_bubbles, instrumento 'box' (cajita de música).
 - Clonar con sparse-checkout sin .mp4 (el repo pesa mucho): `git clone --depth 1 --filter=blob:none --no-checkout ...` y luego `git sparse-checkout` excluyendo `*.mp4`; para agregar los MP4 usar `git add --sparse`.
 - Sigue sin poder escucharse el audio: solo medido (-15,4 a -16,4 LUFS, parejo).
+
+## 2026-12-13 — tanda B (bebe-6 a bebe-10)
+Corregido de la tanda A:
+- Duración: los 5 entre 38 y 46 s (ni cerca del mínimo ni largos de más).
+- Lalo ahora tiene voz propia (`L`, es-MX-DaliaNeural aguda) y mueve la boca: canta los "¡splash!" (bebe-7), los "¡chap!" (bebe-9), pide "¡Otra vez!" (bebe-8), saluda y se despide. Además tiene acciones: salta en los charcos, baila con la música, se esconde atrás del arbusto.
+- Pausas para que los papás respondan / el bebé busque: 1,2 s (cucú-tras y el huevo de dinos).
+- Frases de canción cortas: "¡Splash, splash, splash!" llenaba el compás (2,55 de 2,73 s) y se acortó a "¡Splash, splash!" (1,7 s).
+- Palabras grandes y personajes revisados en las fotos: se corrigieron el sol tapado por la palabra (bebe-10), el pollito tapado por la bañera y el patito encima de su cara (bebe-7), el paraguas que flotaba lejos (bebe-9) y los palillos del tambor que no tocaban el parche (bebe-8).
+- Nada cruza el pasto al entrar: los escondites aparecen con fundido; el agua es la de la bañera/charco ovalado (nada de bordes rectos).
+Para mejorar mañana:
+- bebe-6 (cucú-tras): el patito se ve un poco abajo de la flor mientras está "escondido" (sirve de pista, pero podría estar del todo oculto o asomar a propósito). En el final, los 4 escondites quedan chicos.
+- bebe-7 (baño): el pie derecho de Pompi queda tapado por el patito de goma; los brillitos de "limpito" son chicos.
+- bebe-8 (instrumentos): entre un instrumento y el siguiente hay ~1 s de escenario vacío (fundido de salida + entrada): solapar los fundidos. La carita del xilofón es chica.
+- bebe-9 (lluvia): queda mucho cielo vacío entre la nube y los personajes; se podrían agrandar.
+- bebe-10 (dinos): los cuernitos son chicos para contarlos; los corazoncitos del saludo también.
+- Nuevo en el motor (baby.py): dino(cuello/cuernitos/rex/placas/bebe), egg, instrument(tambor/xilofon/maracas/trompeta/campanita), note_glyph, bush, gift_box, big_flower, umbrella, raindrop, puddle, rainbow, rain_cloud, bathtub, foam, droplets. Audio: voz L, sfx_drum, sfx_xylo_run, sfx_maracas, sfx_trumpet, sfx_bell_ring, sfx_drip, rain_bed, sfx_splash, sfx_crack, sfx_steps.
+- edge-tts directo desde la terminal falla por certificado; usar siempre el motor (audio_core ya configura el certificado del proxy).
+- Volumen medido: -14,4 a -15,3 LUFS (parejo). Sigue sin poder escucharse.
