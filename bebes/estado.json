@@ -106,5 +106,16 @@
       "titulo": "🦕 ¡Hola, dinos! Dinosaurios tiernos para bebés #shorts",
       "hora": "16:00"
     }
-  ]
+  ],
+  "reservados_hoy": {
+    "fecha": "2026-12-14",
+    "tanda": "A",
+    "temas": [
+      "Los pollitos dicen (tradicional, arreglo propio)",
+      "animales del mar",
+      "grande y chiquito (opuestos)",
+      "animales de la selva",
+      "canción Buenos días (rutina de la mañana)"
+    ]
+  }
 }
