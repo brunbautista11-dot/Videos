@@ -63,3 +63,23 @@ Para mejorar mañana:
 - Nuevo en el motor (baby.py): seaweed, fish, octopus, turtle, crab, whale(spout=), leaf, lion, monkey(arms=), elephant(trunk=), giraffe(neck), parrot, bed(part='back'|'blanket'), cup, striped_ball, corn, snowflake(color=), bubble_helmet, heart. Audio: sfx_chirp, sfx_glug, sfx_whoosh, sfx_click, sfx_grow(up=), env_bed (envolvente para cambiar de base musical, ej. día→noche).
 - Para tapar algo "detrás" de hojas/arbustos: `ctx.save(); ctx.rectangle(0, 0, W, Y); ctx.clip()` antes de dibujarlo.
 - Sigue sin poder escucharse el audio: solo medido.
+
+## 2026-12-14 — tanda B (bebe-6 a bebe-10)
+Corregido de lo anterior:
+- Cosas chicas agrandadas: corazones del final r=64-66 (antes ~40), mariposa 200, abejita 160, vaquita 150, caracol 165; hojas del viento 105; Lalo de la canción del cuerpo r=262.
+- Menos cielo vacío: en el parque se subió el pasto (GY 1450→1330) y se agrandaron la hamaca y el tobogán; en el clima los personajes pasaron de r=170 a 200.
+- Nada aparece antes de tiempo: la hoja de la vaquita aparece con ella y se va; el barrilete sale de la mano de Lalo; gorrito/bufanda y anteojos aparecen recién cuando se nombran.
+- Personajes que no se tapan: los globos de Pompi se separaron del globo de Lalo; los corazones pasan por DETRÁS de los personajes; la nieve cae detrás de las caras (antes tapaba los ojitos).
+- Sin escenario vacío: el bichito nuevo entra mientras el anterior sale; en el parque los juegos se cruzan con fundido.
+- Palabras: ya no se superponen al cambiar (la vieja se achica antes de que salga la nueva; antes quedaba un resto "EJIT" encima de "¡ZUM, ZUM!").
+- Lalo con voz y acciones en los 5 (sube al tobogán, infla el globo, hace las acciones del cuerpo, sostiene el barrilete).
+- Duraciones 37,0 a 44,6 s. Volumen -14,9 a -15,7 LUFS (parejo).
+Para mejorar mañana:
+- bebe-6 (parque): en los fundidos entre juegos se ven por un instante Pompi y Lalo dobles (transparentes). Mejor que caminen de un juego al otro.
+- bebe-7 (globito): "Rojo, azul, amarillo," ocupa 2,45 de 2,73 s del compás (justo). Pompi no tiene manito: el hilo sale del costado de su alita.
+- bebe-8 (bichitos): Pompi y Lalo quedan chicos abajo en las esquinas y casi no actúan; la abejita al final mira hacia el borde.
+- bebe-9 (cuerpo): los brazos de Lalo son "palitos" redondeados; en "¡sí, sí, sí!" el aro de luz tapa un poco la cara.
+- bebe-10 (clima): el más corto (37 s). El sol al final vuelve chico al principio del fundido.
+- Nuevo en el motor (baby.py): tree, swing_frame, swing_seat, slide, slide_pos, seesaw, sandbox, butterfly, bee (rediseñada: cara grande adelante, rayas atrás), ladybug (manchas en las dos mitades, cabeza clarita para que se vean los ojos), snail, kite, beanie, scarf, sunglasses, limb (bracito/piernita con manito). Audio: sfx_buzz, sfx_inflate, sfx_wind, sfx_slide_down, sfx_claps.
+- Si un video usa `_fill_grad`, importarlo aparte (`from baby import _fill_grad`): el `import *` no trae nombres con guion bajo.
+- Sigue sin poder escucharse el audio: solo medido.

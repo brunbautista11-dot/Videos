@@ -48,3 +48,8 @@ Para canciones: poner cada línea en un compás con `tl.L(..., at=k*BAR, block=F
 - Selva: `leaf`, `lion`, `monkey(arms=)`, `elephant(trunk=)`, `giraffe` (dibuja el cuello hasta abajo: recortar con clip), `parrot`.
 - Casa/granja: `bed(part='back'|'blanket')`, `cup`, `striped_ball`, `corn`, `snowflake(color=)`, `heart(a=)`.
 - Audio: `sfx_chirp, sfx_glug, sfx_whoosh, sfx_click, sfx_grow(up=)`, `env_bed(x, [(seg, gan), ...])` para cruzar bases (día/noche).
+
+## Agregado 2026-12-14 (tanda B)
+- Parque: `tree`, `swing_frame` + `swing_seat` (devuelve el asiento), `slide` + `slide_pos(k)`, `seesaw` (devuelve los extremos), `sandbox`.
+- Jardín: `butterfly`, `bee(d=±1)`, `ladybug(open_=)`, `snail(d=±1)`. Clima: `kite(hand=)`, `beanie`, `scarf`, `sunglasses`. Cuerpo: `limb(x0, y0, x1, y1, ancho, color, end=radio_manito)`.
+- Audio: `sfx_buzz, sfx_inflate, sfx_wind, sfx_slide_down, sfx_claps`.
