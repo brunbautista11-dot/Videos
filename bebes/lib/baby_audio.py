@@ -283,3 +283,29 @@ def env_bed(x, pts):
     """multiplica una base por una envolvente de puntos (seg, ganancia) con transiciones lineales"""
     n = len(x); tt = np.arange(n) / SR; ts, gs = zip(*pts); e = np.interp(tt, ts, gs)
     return x * (e[:, None] if x.ndim == 2 else e)
+
+
+# ------------------------------------------------------------------ sonidos nuevos (2026-12-14, tanda B)
+def sfx_buzz(d=1.2, g=1.0):
+    """bzzz de abejita, suave y corto (sin agudos molestos)"""
+    t = _t(d); f = 190 + 12 * np.sin(2 * np.pi * 3 * t)
+    y = np.tanh(1.5 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * t / d) ** 1.2
+    return reverb(lp(y, 1200) * 0.18 * g, 0.4, 0.12, seed=120)
+def sfx_inflate(d=0.9, g=1.0):
+    """fff: inflar el globo (aire suave que sube de tono)"""
+    t = _t(d); y = bp(noise(d), 700, 3000) * np.sin(np.pi * t / d) ** 1.5 * 0.35
+    y += 0.08 * np.sin(2 * np.pi * np.cumsum(250 + 300 * t / d) / SR) * np.sin(np.pi * t / d)
+    return reverb(y * g, 0.5, 0.15, seed=121)
+def sfx_wind(d=2.5, g=1.0):
+    """viento suave (fiuuu)"""
+    t = _t(d); n = noise(d); y = bp(n, 300, 1600) * np.sin(np.pi * t / d) ** 2 * 0.3
+    y += 0.06 * np.sin(2 * np.pi * np.cumsum(500 + 250 * np.sin(np.pi * t / d)) / SR) * np.sin(np.pi * t / d) ** 2
+    return reverb(y * g, 1.0, 0.2, seed=122)
+def sfx_slide_down(g=1.0):
+    t = _t(0.9); y = np.sin(2 * np.pi * np.cumsum(1100 - 600 * (t / 0.9)) / SR) * np.sin(np.pi * t / 0.9) * 0.2
+    return reverb(y * g, 0.6, 0.2, seed=123)
+def sfx_claps(n=2, gap=0.42, g=1.0):
+    o = np.zeros(int((n * gap + 0.5) * SR))
+    for i in range(n):
+        y = clap(1.0) * 1.6; s = int(i * gap * SR); o[s:s + len(y)] += y
+    return reverb(o * g, 0.4, 0.12, seed=124)

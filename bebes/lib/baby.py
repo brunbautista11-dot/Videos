@@ -921,3 +921,188 @@ def bubble_helmet(ctx, x, y, r):
 
 def heart(ctx, x, y, r, a=1.0, color='#ff6b9a'):
     ctx.save(); ctx.push_group(); shape(ctx, 'corazon', x, y, r, color, faced=False); ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
+
+
+# ------------------------------------------------------------------ piezas nuevas (2026-12-14, tanda B): parque, jardín, cuerpo, clima, globos
+def tree(ctx, x, y, s, t, color='#5cc36b', seed=0):
+    """árbol redondo (y = base del tronco)"""
+    ctx.set_source_rgba(*rgb('#a0724a')); rrect(ctx, x - 32 * s, y - 260 * s, 64 * s, 260 * s, 20 * s); ctx.fill()
+    sw = 6 * s * math.sin(t * 0.7 + seed)
+    for dx, dy, r in ((-90, -300, 120), (90, -310, 115), (0, -410, 140), (-40, -250, 100), (60, -240, 95)):
+        ball(ctx, x + dx * s + sw, y + dy * s, r * s, color)
+
+def swing_frame(ctx, x, y, w, h, color='#ff7aa8'):
+    """estructura de la hamaca: (x, y) = centro del travesaño de arriba; patas hasta y+h"""
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_source_rgba(*rgb(color)); ctx.set_line_width(34)
+    for sx in (-1, 1):
+        ctx.move_to(x + sx * w / 2, y); ctx.line_to(x + sx * (w / 2 + 110), y + h); ctx.stroke()
+        ctx.move_to(x + sx * w / 2, y); ctx.line_to(x + sx * (w / 2 - 110), y + h); ctx.stroke()
+    ctx.set_line_width(40); ctx.set_source_rgba(*darker(rgb(color), 0.12)); ctx.move_to(x - w / 2 - 20, y); ctx.line_to(x + w / 2 + 20, y); ctx.stroke()
+
+def swing_seat(ctx, px, py, L, ang, color='#ffd23f'):
+    """cadenas + asiento colgando del punto (px, py), ángulo ang (rad). Devuelve (x, y) del asiento"""
+    sx, sy = px + L * math.sin(ang), py + L * math.cos(ang)
+    ctx.set_source_rgba(*rgb('#8a7f99')); ctx.set_line_width(9)
+    for d in (-70, 70):
+        ctx.move_to(px + d, py); ctx.line_to(sx + d * math.cos(ang), sy - d * math.sin(ang)); ctx.stroke()
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(-ang); rrect(ctx, -105, -14, 210, 34, 16); _fill_grad(ctx, rgb(color), -14, 20); ctx.restore()
+    return sx, sy
+
+def slide(ctx, x, y, s, color='#4dabf7'):
+    """tobogán: (x, y) = punto de abajo del tobogán (salida, sobre el piso). Escalera a la izquierda."""
+    top = (x - 470 * s, y - 520 * s)
+    # escalera
+    ctx.set_source_rgba(*rgb('#ff9f43')); ctx.set_line_width(26 * s); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for dx in (-90, 0):
+        ctx.move_to(top[0] + dx * s - 60 * s, top[1]); ctx.line_to(top[0] + dx * s - 140 * s, y); ctx.stroke()
+    ctx.set_line_width(16 * s)
+    for i in range(1, 6):
+        k = i / 6; yy = top[1] + (y - top[1]) * k; xx = top[0] - 60 * s - 80 * s * k
+        ctx.move_to(xx - 90 * s, yy); ctx.line_to(xx, yy); ctx.stroke()
+    # plataforma
+    ctx.set_source_rgba(*rgb('#ff9f43')); rrect(ctx, top[0] - 170 * s, top[1] - 20 * s, 210 * s, 40 * s, 18 * s); ctx.fill()
+    # rampa curva
+    ctx.move_to(top[0], top[1] - 30 * s); ctx.curve_to(top[0] + 250 * s, top[1] + 20 * s, x - 200 * s, y - 110 * s, x + 30 * s, y - 70 * s)
+    ctx.line_to(x + 30 * s, y - 20 * s); ctx.curve_to(x - 220 * s, y - 50 * s, top[0] + 230 * s, top[1] + 90 * s, top[0], top[1] + 30 * s); ctx.close_path()
+    _fill_grad(ctx, rgb(color), top[1], y)
+    ctx.set_source_rgba(1, 1, 1, 0.45); ctx.set_line_width(10 * s)
+    ctx.move_to(top[0] + 10 * s, top[1] - 12 * s); ctx.curve_to(top[0] + 250 * s, top[1] + 35 * s, x - 200 * s, y - 95 * s, x + 20 * s, y - 55 * s); ctx.stroke()
+
+def slide_pos(x, y, s, k):
+    """posición sobre la rampa del tobogán (k 0 = arriba, 1 = abajo)"""
+    top = (x - 470 * s, y - 520 * s)
+    p0, p1, p2, p3 = (top[0], top[1] - 30 * s), (top[0] + 250 * s, top[1] + 20 * s), (x - 200 * s, y - 110 * s), (x + 30 * s, y - 70 * s)
+    u = 1 - k
+    return (u ** 3 * p0[0] + 3 * u * u * k * p1[0] + 3 * u * k * k * p2[0] + k ** 3 * p3[0],
+            u ** 3 * p0[1] + 3 * u * u * k * p1[1] + 3 * u * k * k * p2[1] + k ** 3 * p3[1])
+
+def seesaw(ctx, x, y, L, ang, color='#7ed957'):
+    """sube y baja: (x, y) = punta del soporte; devuelve los dos extremos de la tabla [(xi, yi), (xd, yd)]"""
+    ctx.set_source_rgba(*rgb('#ff7aa8')); ctx.move_to(x, y - 10); ctx.line_to(x + 80, y + 150); ctx.line_to(x - 80, y + 150); ctx.close_path(); ctx.fill()
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); rrect(ctx, -L / 2, -22, L, 44, 20); _fill_grad(ctx, rgb(color), -22, 22)
+    ctx.set_source_rgba(*rgb('#ffd23f'))
+    for sx in (-1, 1): rrect(ctx, sx * (L / 2 - 60) - 10, -80, 20, 60, 8); ctx.fill()
+    ctx.restore()
+    c, s_ = math.cos(ang), math.sin(ang)
+    return [(x - L / 2 * c * 0.82, y - L / 2 * s_ * 0.82), (x + L / 2 * c * 0.82, y + L / 2 * s_ * 0.82)]
+
+def sandbox(ctx, x, y, w):
+    ctx.set_source_rgba(*rgb('#c98b5a')); ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.3); ctx.arc(0, 0, w, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+    ctx.set_source_rgba(*rgb('#ffe6a7')); ctx.save(); ctx.translate(x, y - 6); ctx.scale(1, 0.27); ctx.arc(0, 0, w - 26, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+
+def butterfly(ctx, x, y, r, t, color='#ff8fd0', color2='#ffd23f', seed=0, mouth=0.0):
+    """mariposa con carita; aletea DESPACIO (0,8 aleteos por segundo)"""
+    f = 0.55 + 0.45 * abs(math.cos(t * 2.5 + seed))
+    for sx in (-1, 1):
+        for dy, rr, c in ((-0.35, 0.75, color), (0.45, 0.5, color2)):
+            ctx.save(); ctx.translate(x + sx * r * 0.7 * f, y + dy * r); ctx.scale(f, 1); ball(ctx, 0, 0, rr * r, c)
+            ctx.set_source_rgba(1, 1, 1, 0.55); ctx.arc(sx * rr * r * 0.2, 0, rr * r * 0.32, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    _blob(ctx, x, y + r * 0.1, r * 0.26, r * 0.8, rgb('#7b6cf6'))
+    ball(ctx, x, y - r * 0.75, r * 0.42, '#9b8cff')
+    ctx.set_source_rgba(*rgb('#5b4bd6')); ctx.set_line_width(r * 0.06); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for sx in (-1, 1):
+        ctx.move_to(x + sx * r * 0.12, y - r * 1.1); ctx.curve_to(x + sx * r * 0.2, y - r * 1.4, x + sx * r * 0.4, y - r * 1.5, x + sx * r * 0.45, y - r * 1.45); ctx.stroke()
+        ctx.arc(x + sx * r * 0.45, y - r * 1.45, r * 0.08, 0, 2 * math.pi); ctx.fill()
+    face(ctx, x, y - r * 0.75, r * 0.4, t, mouth=mouth, seed=seed)
+
+def bee(ctx, x, y, r, t, seed=0, mouth=0.0, d=1):
+    """abejita redonda y tierna (sin aguijón)"""
+    f = 0.75 + 0.25 * math.sin(t * 9 + seed)   # alitas: vibran suave (transparentes, sin destello)
+    for dx in (-0.25, 0.2):
+        ctx.save(); ctx.translate(x + dx * r * d, y - r * 0.85); ctx.scale(0.6, f); ctx.set_source_rgba(1, 1, 1, 0.7); ctx.arc(0, -r * 0.2, r * 0.45, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgba(*rgb('#9fd3ff', 0.8)); ctx.set_line_width(4); ctx.arc(0, -r * 0.2, r * 0.45, 0, 2 * math.pi); ctx.stroke(); ctx.restore()
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.15, 1); ball(ctx, 0, 0, r, '#ffd23f')
+    ctx.arc(0, 0, r, 0, 2 * math.pi); ctx.clip(); ctx.set_source_rgba(*rgb('#4a3b3b', 0.85))
+    for k in (-0.62, -0.15): ctx.rectangle(-d * r * (k + 0.14) - r * 0.14, -r, r * 0.28, 2 * r); ctx.fill()
+    ctx.restore()
+    face(ctx, x + d * r * 0.42, y - r * 0.05, r * 0.55, t, mouth=mouth, seed=seed)
+    ctx.set_source_rgba(*rgb('#4a3b3b')); ctx.set_line_width(r * 0.06)
+    for sx in (-1, 1):
+        ax = x + d * r * 0.42 + sx * r * 0.18
+        ctx.move_to(ax, y - r * 0.8); ctx.line_to(ax + sx * r * 0.12, y - r * 1.15); ctx.stroke(); ctx.arc(ax + sx * r * 0.12, y - r * 1.15, r * 0.08, 0, 2 * math.pi); ctx.fill()
+
+def ladybug(ctx, x, y, r, t, seed=0, mouth=0.0, open_=0.0):
+    """vaquita de San Antonio (mariquita) con carita; open_ abre las alitas"""
+    if open_ > 0.01:
+        for sx in (-1, 1):
+            ctx.save(); ctx.translate(x + sx * r * 0.5, y - r * 0.3); ctx.rotate(sx * 0.6 * open_); ctx.scale(0.5, 1); ctx.set_source_rgba(1, 1, 1, 0.6); ctx.arc(0, -r * 0.4, r * 0.7, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    shadow(ctx, x, y + r * 0.85, r * 0.9)
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.1, 0.85)
+    for sx in (-1, 1):
+        ctx.save(); ctx.rotate(sx * 0.35 * open_); ball(ctx, sx * r * 0.02, 0, r, '#ff4d4d')
+        ctx.set_source_rgba(*rgb('#3a2a2a'))
+        for dx, dy, rr in ((0.45, -0.3, 0.17), (0.55, 0.35, 0.15), (0.22, 0.6, 0.12)): ctx.arc(sx * dx * r, dy * r, rr * r, 0, 2 * math.pi); ctx.fill()
+        ctx.restore()
+    ctx.set_source_rgba(*rgb('#3a2a2a')); ctx.set_line_width(r * 0.05); ctx.move_to(0, -r * 0.9); ctx.line_to(0, r * 0.95); ctx.stroke()
+    ctx.restore()
+    ball(ctx, x, y - r * 0.85, r * 0.55, '#3d3548')
+    face(ctx, x, y - r * 0.85, r * 0.5, t, mouth=mouth, seed=seed)
+
+def snail(ctx, x, y, r, t, seed=0, mouth=0.0, d=1):
+    """caracol con casita espiral (y = piso)"""
+    body = rgb('#b6e08a')
+    ctx.save(); ctx.translate(x, y - r * 0.25); ctx.scale(1, 0.32); ball(ctx, d * r * 0.25, 0, r * 1.3, body); ctx.restore()
+    hx, hy = x + d * r * 1.15, y - r * 0.75
+    ctx.set_source_rgba(*body); ctx.set_line_width(r * 0.5); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.move_to(x + d * r * 0.9, y - r * 0.3); ctx.line_to(hx, hy); ctx.stroke()
+    ball(ctx, hx, hy, r * 0.42, body)
+    ctx.set_source_rgba(*darker(body, 0.15)); ctx.set_line_width(r * 0.07)
+    for sx in (-1, 1):
+        ex, ey = hx + sx * r * 0.18, hy - r * 0.7 + 0.03 * r * math.sin(t * 2 + sx)
+        ctx.move_to(hx + sx * r * 0.12, hy - r * 0.3); ctx.line_to(ex, ey); ctx.stroke(); ball(ctx, ex, ey, r * 0.09, '#8cc85a')
+    face(ctx, hx, hy, r * 0.4, t, mouth=mouth, seed=seed)
+    sx_, sy_ = x - d * r * 0.15, y - r * 0.95
+    ball(ctx, sx_, sy_, r * 0.85, '#ffb35c')
+    ctx.set_source_rgba(*rgb('#d9822b')); ctx.set_line_width(r * 0.1); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(70):
+        a = i * 0.16; rr = r * 0.7 * (1 - i / 75)
+        px, py = sx_ + rr * math.cos(a), sy_ + rr * math.sin(a)
+        if i == 0: ctx.move_to(px, py)
+        else: ctx.line_to(px, py)
+    ctx.stroke()
+
+def kite(ctx, x, y, s, t, color='#ff6b6b', color2='#ffd23f', hand=None, seed=0):
+    """barrilete (cometa) con cola de moñitos que flamea suave; hand = (x, y) de donde sale el hilo"""
+    if hand:
+        ctx.set_source_rgba(1, 1, 1, 0.9); ctx.set_line_width(4); ctx.move_to(hand[0], hand[1])
+        ctx.curve_to(hand[0] + 40, hand[1] - 200, x - 120 * s, y + 260 * s, x, y + 120 * s); ctx.stroke()
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.12 * math.sin(t * 1.3 + seed))
+    ctx.move_to(0, -150 * s); ctx.line_to(110 * s, -10 * s); ctx.line_to(0, 120 * s); ctx.line_to(-110 * s, -10 * s); ctx.close_path(); _fill_grad(ctx, rgb(color), -150 * s, 120 * s)
+    ctx.move_to(0, -150 * s); ctx.line_to(110 * s, -10 * s); ctx.line_to(0, -10 * s); ctx.close_path(); ctx.set_source_rgba(*rgb(color2)); ctx.fill()
+    ctx.move_to(0, 120 * s); ctx.line_to(-110 * s, -10 * s); ctx.line_to(0, -10 * s); ctx.close_path(); ctx.fill()
+    face(ctx, 0, -10 * s, 70 * s, t, seed=seed)
+    ctx.set_source_rgba(1, 1, 1, 0.9); ctx.set_line_width(4 * s); ctx.move_to(0, 120 * s)
+    for i in range(1, 6): ctx.line_to(30 * s * math.sin(t * 2.2 + i * 0.9), 120 * s + i * 60 * s)
+    ctx.stroke()
+    for i in range(1, 6):
+        bx, by = 30 * s * math.sin(t * 2.2 + i * 0.9), 120 * s + i * 60 * s
+        ctx.set_source_rgba(*rgb([color2, '#7cc6fe', '#7ed957', '#c77dff', color][i - 1]))
+        ctx.move_to(bx, by); ctx.line_to(bx - 22 * s, by - 14 * s); ctx.line_to(bx - 22 * s, by + 14 * s); ctx.close_path(); ctx.fill()
+        ctx.move_to(bx, by); ctx.line_to(bx + 22 * s, by - 14 * s); ctx.line_to(bx + 22 * s, by + 14 * s); ctx.close_path(); ctx.fill()
+    ctx.restore()
+
+def beanie(ctx, x, y, r, color='#ff7aa8'):
+    """gorrito de lana con pompón, sobre la cabeza de un personaje de radio r centrado en (x, y)"""
+    c = rgb(color)
+    ctx.save(); ctx.arc(x, y - r * 0.38, r * 0.92, math.pi, 2 * math.pi); ctx.close_path(); _fill_grad(ctx, c, y - r * 1.3, y - r * 0.4); ctx.restore()
+    rrect(ctx, x - r * 0.98, y - r * 0.55, r * 1.96, r * 0.26, r * 0.12); ctx.set_source_rgba(*lighter(c, 0.4)); ctx.fill()
+    ball(ctx, x, y - r * 1.33, r * 0.2, '#ffffff')
+
+def scarf(ctx, x, y, r, t, color='#7cc6fe'):
+    """bufanda alrededor del "cuello" de un personaje redondo de radio r"""
+    c = rgb(color); rrect(ctx, x - r * 0.75, y + r * 0.5, r * 1.5, r * 0.24, r * 0.12); ctx.set_source_rgba(*c); ctx.fill()
+    ctx.save(); ctx.translate(x + r * 0.45, y + r * 0.6); ctx.rotate(0.15 + 0.05 * math.sin(t * 2)); rrect(ctx, -r * 0.11, 0, r * 0.22, r * 0.55, r * 0.1); ctx.set_source_rgba(*darker(c, 0.1)); ctx.fill(); ctx.restore()
+
+def sunglasses(ctx, x, y, r, color='#3d3548'):
+    """anteojos de sol para un personaje de radio r centrado en (x, y)"""
+    ctx.set_source_rgba(*rgb(color, 0.92))
+    for sx in (-1, 1):
+        ctx.save(); ctx.translate(x + sx * 0.34 * r, y - 0.08 * r); ctx.scale(1, 0.8); ctx.arc(0, 0, 0.26 * r, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+    ctx.set_line_width(r * 0.05); ctx.move_to(x - 0.1 * r, y - 0.12 * r); ctx.line_to(x + 0.1 * r, y - 0.12 * r); ctx.stroke()
+    ctx.set_source_rgba(1, 1, 1, 0.5)
+    for sx in (-1, 1): ctx.arc(x + sx * 0.34 * r - 0.08 * r, y - 0.16 * r, 0.06 * r, 0, 2 * math.pi); ctx.fill()
+
+def limb(ctx, x0, y0, x1, y1, w, color, end=None):
+    """bracito o piernita redondeada; end = radio de la manito/piecito al final"""
+    c = rgb(color) if isinstance(color, str) else color
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_line_width(w); ctx.set_source_rgba(*darker(c, 0.06)); ctx.move_to(x0, y0); ctx.line_to(x1, y1); ctx.stroke()
+    if end: ball(ctx, x1, y1, end, c)
