@@ -42,3 +42,9 @@ Para canciones: poner cada línea en un compás con `tl.L(..., at=k*BAR, block=F
 - `instrument(ctx, 'tambor'|'xilofon'|'maracas'|'trompeta'|'campanita', x, y, s, t, hit=)`, `note_glyph`.
 - Escondites: `bush`, `gift_box(lid=)`, `big_flower`. Lluvia: `rain_cloud`, `raindrop`, `umbrella`, `puddle(ripple=)`, `rainbow(k=)`. Baño: `bathtub(front=)`, `foam`, `droplets`.
 - Voz `L` = Lalo. Audio: `sfx_drum, sfx_xylo_run, sfx_maracas, sfx_trumpet, sfx_bell_ring, sfx_drip, rain_bed, sfx_splash, sfx_crack, sfx_steps`.
+
+## Agregado 2026-12-14 (tanda A)
+- Mar: `fish(..., d=±1)`, `octopus(dance=)`, `turtle(d=)`, `crab(claw=)`, `whale(spout=seg, d=)`, `seaweed`, `bubble_helmet`.
+- Selva: `leaf`, `lion`, `monkey(arms=)`, `elephant(trunk=)`, `giraffe` (dibuja el cuello hasta abajo: recortar con clip), `parrot`.
+- Casa/granja: `bed(part='back'|'blanket')`, `cup`, `striped_ball`, `corn`, `snowflake(color=)`, `heart(a=)`.
+- Audio: `sfx_chirp, sfx_glug, sfx_whoosh, sfx_click, sfx_grow(up=)`, `env_bed(x, [(seg, gan), ...])` para cruzar bases (día/noche).

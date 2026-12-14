@@ -105,17 +105,41 @@
       "tema": "dinosaurios simpáticos",
       "titulo": "🦕 ¡Hola, dinos! Dinosaurios tiernos para bebés #shorts",
       "hora": "16:00"
+    },
+    {
+      "fecha": "2026-12-14",
+      "n": 1,
+      "tema": "Los pollitos dicen (canción tradicional, arreglo y animación propios)",
+      "titulo": "🐣 Los pollitos dicen pío, pío, pío 🎶 Canción para bebés #shorts",
+      "hora": "07:00"
+    },
+    {
+      "fecha": "2026-12-14",
+      "n": 2,
+      "tema": "animales del mar y sus sonidos",
+      "titulo": "🐳 ¡Los animales del mar! Sonidos para bebés #shorts",
+      "hora": "08:00"
+    },
+    {
+      "fecha": "2026-12-14",
+      "n": 3,
+      "tema": "grande y chiquito (opuestos)",
+      "titulo": "🎈 ¡Grande y chiquito! Aprender opuestos para bebés #shorts",
+      "hora": "09:00"
+    },
+    {
+      "fecha": "2026-12-14",
+      "n": 4,
+      "tema": "animales de la selva (¿quién se esconde?)",
+      "titulo": "🦁 ¿Quién se esconde? Animales de la selva para bebés #shorts",
+      "hora": "10:00"
+    },
+    {
+      "fecha": "2026-12-14",
+      "n": 5,
+      "tema": "canción original Buenos días (rutina de la mañana)",
+      "titulo": "☀️ ¡Buenos días! Canción de la mañana para bebés #shorts",
+      "hora": "11:00"
     }
-  ],
-  "reservados_hoy": {
-    "fecha": "2026-12-14",
-    "tanda": "A",
-    "temas": [
-      "Los pollitos dicen (tradicional, arreglo propio)",
-      "animales del mar",
-      "grande y chiquito (opuestos)",
-      "animales de la selva",
-      "canción Buenos días (rutina de la mañana)"
-    ]
-  }
+  ]
 }

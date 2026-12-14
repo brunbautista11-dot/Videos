@@ -45,3 +45,21 @@ Para mejorar mañana:
 - Nuevo en el motor (baby.py): dino(cuello/cuernitos/rex/placas/bebe), egg, instrument(tambor/xilofon/maracas/trompeta/campanita), note_glyph, bush, gift_box, big_flower, umbrella, raindrop, puddle, rainbow, rain_cloud, bathtub, foam, droplets. Audio: voz L, sfx_drum, sfx_xylo_run, sfx_maracas, sfx_trumpet, sfx_bell_ring, sfx_drip, rain_bed, sfx_splash, sfx_crack, sfx_steps.
 - edge-tts directo desde la terminal falla por certificado; usar siempre el motor (audio_core ya configura el certificado del proxy).
 - Volumen medido: -14,4 a -15,3 LUFS (parejo). Sigue sin poder escucharse.
+
+## 2026-12-14 — tanda A (bebe-1 a bebe-5)
+Corregido de ayer:
+- Sin escenario vacío entre elementos: en el mar el animal nuevo entra nadando mientras el anterior sale; en la selva el siguiente empieza a subir antes de que baje el anterior; en "grande y chiquito" los pares se cruzan con fundido.
+- Personajes más grandes y menos cielo vacío: la palabra grande bajó (y=520-830 según el video) y los personajes/animales se agrandaron (gallina r=255, animales del mar r=175-240, de la selva r=200-210).
+- Pausas para que el bebé responda: 1,2-1,3 s ("¿Quién es?", "¿Quién es tan grande?", "¿Quién se esconde?", "¿Y vos? ¡Grande!").
+- Lalo con voz y acciones en los 5: despierta a los pollitos, baila con el pulpo, se agranda y se achica, imita al mono ("¡U, u, a, a!") y saluda al loro, protagoniza la canción de la mañana.
+- Lo escondido asoma a propósito (orejitas del mono, cuernitos de la jirafa) y el resto queda tapado por las hojas (recorte por debajo de y=1560).
+- Duraciones: 39,5 a 42,2 s. Volumen: -14,9 a -15,6 LUFS (parejo).
+Para mejorar mañana:
+- bebe-1 (pollitos): la parte de la noche es linda pero la base de cuna entra con el cambio de luz; los pollitos se quedan bajo las alas después del amanecer (a propósito) y el lado derecho queda vacío hasta que llega Lalo.
+- bebe-2 (mar): la roca del cangrejo está todo el video; podría aparecer recién con el cangrejo. La aleta dorsal del pez mirando a la izquierda queda un poco rara.
+- bebe-3 (grande/chiquito): la palabra "chiquito" es muy chica a propósito (62 px); verificar que se lea en el celular, si no subir a ~75.
+- bebe-4 (selva): mientras la jirafa estira el cuello se ve poco cuello (las hojas lo tapan); podría subir más alto.
+- bebe-5 (buenos días): en el abrazo Pompi tapa medio cuerpo de Lalo; la taza de leche es chica.
+- Nuevo en el motor (baby.py): seaweed, fish, octopus, turtle, crab, whale(spout=), leaf, lion, monkey(arms=), elephant(trunk=), giraffe(neck), parrot, bed(part='back'|'blanket'), cup, striped_ball, corn, snowflake(color=), bubble_helmet, heart. Audio: sfx_chirp, sfx_glug, sfx_whoosh, sfx_click, sfx_grow(up=), env_bed (envolvente para cambiar de base musical, ej. día→noche).
+- Para tapar algo "detrás" de hojas/arbustos: `ctx.save(); ctx.rectangle(0, 0, W, Y); ctx.clip()` antes de dibujarlo.
+- Sigue sin poder escucharse el audio: solo medido.
