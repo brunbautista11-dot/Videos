@@ -1006,20 +1006,20 @@ def butterfly(ctx, x, y, r, t, color='#ff8fd0', color2='#ffd23f', seed=0, mouth=
     face(ctx, x, y - r * 0.75, r * 0.4, t, mouth=mouth, seed=seed)
 
 def bee(ctx, x, y, r, t, seed=0, mouth=0.0, d=1):
-    """abejita redonda y tierna (sin aguijón)"""
-    f = 0.75 + 0.25 * math.sin(t * 9 + seed)   # alitas: vibran suave (transparentes, sin destello)
-    for dx in (-0.25, 0.2):
-        ctx.save(); ctx.translate(x + dx * r * d, y - r * 0.85); ctx.scale(0.6, f); ctx.set_source_rgba(1, 1, 1, 0.7); ctx.arc(0, -r * 0.2, r * 0.45, 0, 2 * math.pi); ctx.fill()
-        ctx.set_source_rgba(*rgb('#9fd3ff', 0.8)); ctx.set_line_width(4); ctx.arc(0, -r * 0.2, r * 0.45, 0, 2 * math.pi); ctx.stroke(); ctx.restore()
-    ctx.save(); ctx.translate(x, y); ctx.scale(1.15, 1); ball(ctx, 0, 0, r, '#ffd23f')
-    ctx.arc(0, 0, r, 0, 2 * math.pi); ctx.clip(); ctx.set_source_rgba(*rgb('#4a3b3b', 0.85))
-    for k in (-0.62, -0.15): ctx.rectangle(-d * r * (k + 0.14) - r * 0.14, -r, r * 0.28, 2 * r); ctx.fill()
+    """abejita redonda y tierna (sin aguijón); d = 1 mira a la derecha, -1 a la izquierda"""
+    f = 0.8 + 0.2 * math.sin(t * 7 + seed)   # alitas: se mueven suave (transparentes, sin destello)
+    for dx in (-0.35, 0.05):
+        ctx.save(); ctx.translate(x + dx * r * d, y - r * 0.8); ctx.scale(0.62, f); ctx.set_source_rgba(1, 1, 1, 0.75); ctx.arc(0, -r * 0.25, r * 0.48, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgba(*rgb('#9fd3ff', 0.9)); ctx.set_line_width(5); ctx.arc(0, -r * 0.25, r * 0.48, 0, 2 * math.pi); ctx.stroke(); ctx.restore()
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.2, 1); ball(ctx, 0, 0, r, '#ffd23f')
+    ctx.arc(0, 0, r, 0, 2 * math.pi); ctx.clip(); ctx.set_source_rgba(*rgb('#5a4646', 0.9))
+    for k in (-0.2, -0.68): ctx.rectangle(d * k * r - r * 0.12, -r, r * 0.24, 2 * r); ctx.fill()
     ctx.restore()
-    face(ctx, x + d * r * 0.42, y - r * 0.05, r * 0.55, t, mouth=mouth, seed=seed)
-    ctx.set_source_rgba(*rgb('#4a3b3b')); ctx.set_line_width(r * 0.06)
+    face(ctx, x + d * r * 0.45, y - r * 0.02, r * 0.62, t, mouth=mouth, seed=seed)
+    ctx.set_source_rgba(*rgb('#5a4646')); ctx.set_line_width(r * 0.06); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     for sx in (-1, 1):
-        ax = x + d * r * 0.42 + sx * r * 0.18
-        ctx.move_to(ax, y - r * 0.8); ctx.line_to(ax + sx * r * 0.12, y - r * 1.15); ctx.stroke(); ctx.arc(ax + sx * r * 0.12, y - r * 1.15, r * 0.08, 0, 2 * math.pi); ctx.fill()
+        ax = x + d * r * 0.45 + sx * r * 0.2
+        ctx.move_to(ax, y - r * 0.82); ctx.line_to(ax + sx * r * 0.12, y - r * 1.15); ctx.stroke(); ctx.arc(ax + sx * r * 0.12, y - r * 1.15, r * 0.08, 0, 2 * math.pi); ctx.fill()
 
 def ladybug(ctx, x, y, r, t, seed=0, mouth=0.0, open_=0.0):
     """vaquita de San Antonio (mariquita) con carita; open_ abre las alitas"""
@@ -1029,13 +1029,14 @@ def ladybug(ctx, x, y, r, t, seed=0, mouth=0.0, open_=0.0):
     shadow(ctx, x, y + r * 0.85, r * 0.9)
     ctx.save(); ctx.translate(x, y); ctx.scale(1.1, 0.85)
     for sx in (-1, 1):
-        ctx.save(); ctx.rotate(sx * 0.35 * open_); ball(ctx, sx * r * 0.02, 0, r, '#ff4d4d')
+        ctx.save(); ctx.rotate(sx * 0.35 * open_); ctx.arc(sx * r * 0.02, 0, r, math.pi / 2 if sx < 0 else -math.pi / 2, 1.5 * math.pi if sx < 0 else math.pi / 2); ctx.close_path(); ctx.clip()
+        ball(ctx, sx * r * 0.02, 0, r, '#ff4d4d')
         ctx.set_source_rgba(*rgb('#3a2a2a'))
         for dx, dy, rr in ((0.45, -0.3, 0.17), (0.55, 0.35, 0.15), (0.22, 0.6, 0.12)): ctx.arc(sx * dx * r, dy * r, rr * r, 0, 2 * math.pi); ctx.fill()
         ctx.restore()
     ctx.set_source_rgba(*rgb('#3a2a2a')); ctx.set_line_width(r * 0.05); ctx.move_to(0, -r * 0.9); ctx.line_to(0, r * 0.95); ctx.stroke()
     ctx.restore()
-    ball(ctx, x, y - r * 0.85, r * 0.55, '#3d3548')
+    ball(ctx, x, y - r * 0.85, r * 0.55, '#ffd9c2')
     face(ctx, x, y - r * 0.85, r * 0.5, t, mouth=mouth, seed=seed)
 
 def snail(ctx, x, y, r, t, seed=0, mouth=0.0, d=1):
