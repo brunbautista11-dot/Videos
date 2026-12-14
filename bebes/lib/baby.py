@@ -710,3 +710,214 @@ def droplets(ctx, x, y, t0, t, n=7, spread=260, color='#7cc6fe', seed=0):
         ang = -math.pi / 2 + (i / (n - 1) - 0.5) * 2.2; v = spread * (0.8 + 0.4 * ((i * 0.37 + seed) % 1))
         px = x + math.cos(ang) * v * a * 1.4; py = y + math.sin(ang) * v * a * 1.6 + 500 * a * a
         raindrop(ctx, px, py, 16, (1 - ease((a - 0.6) / 0.5)), color)
+
+
+# ------------------------------------------------------------------ piezas nuevas (2026-12-14): mar, selva, mañana, granja
+def _blob(ctx, x, y, rx, ry, c):
+    ctx.save(); ctx.translate(x, y); ctx.scale(rx / ry, 1); ball(ctx, 0, 0, ry, c); ctx.restore()
+
+def seaweed(ctx, x, y, h, t, color='#3ccf8e', seed=0):
+    """alga que se mece despacito (y = base)"""
+    c = rgb(color); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_line_width(26)
+    ctx.set_source_rgba(*c); ctx.move_to(x, y)
+    n = 6
+    for i in range(1, n + 1):
+        k = i / n; ctx.line_to(x + 28 * math.sin(t * 1.2 + seed + k * 3) * k, y - h * k)
+    ctx.stroke()
+
+def fish(ctx, x, y, r, t, color='#ff9f43', mouth=0.0, seed=0, d=1):
+    """pececito redondo; d=1 mira a la derecha, d=-1 a la izquierda"""
+    c = rgb(color); ctx.save(); ctx.translate(x, y); ctx.scale(d, 1)
+    w = math.sin(t * 5 + seed) * 0.25
+    ctx.save(); ctx.translate(-r * 0.95, 0); ctx.rotate(w)
+    ctx.move_to(0, 0); ctx.curve_to(-r * 0.4, -r * 0.2, -r * 0.7, -r * 0.75, -r * 0.75, -r * 0.6); ctx.curve_to(-r * 0.55, -r * 0.1, -r * 0.55, r * 0.1, -r * 0.75, r * 0.6)
+    ctx.curve_to(-r * 0.7, r * 0.75, -r * 0.4, r * 0.2, 0, 0); ctx.set_source_rgba(*darker(c, 0.08)); ctx.fill(); ctx.restore()
+    ctx.set_source_rgba(*darker(c, 0.12)); ctx.move_to(-r * 0.3, -r * 0.75); ctx.curve_to(-r * 0.1, -r * 1.15, r * 0.3, -r * 1.05, r * 0.35, -r * 0.7); ctx.close_path(); ctx.fill()
+    _blob(ctx, 0, 0, r * 1.15, r * 0.9, c)
+    ctx.save(); ctx.translate(-r * 0.45, r * 0.4); ctx.rotate(0.6 + 0.3 * math.sin(t * 4 + seed)); ctx.scale(1, 0.5)
+    ctx.set_source_rgba(*lighter(c, 0.25)); ctx.arc(0, 0, r * 0.25, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.save(); ctx.scale(d, 1); face(ctx, d * r * 0.42, -r * 0.1, r * 0.6, t, mouth=mouth, seed=seed); ctx.restore()
+    ctx.restore()
+
+def octopus(ctx, x, y, r, t, color='#c77dff', mouth=0.0, seed=0, dance=0.0):
+    c = rgb(color); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(6):
+        bx = x + (i - 2.5) * r * 0.34; ph = t * (2.2 + 2 * dance) + i * 0.9
+        ctx.set_line_width(r * 0.24); ctx.set_source_rgba(*darker(c, 0.06)); ctx.move_to(bx, y + r * 0.5)
+        for j in range(1, 7):
+            k = j / 6; ctx.line_to(bx + (i - 2.5) * r * 0.12 * k + r * (0.18 + 0.2 * dance) * math.sin(ph + k * 3), y + r * 0.5 + r * 0.95 * k)
+        ctx.stroke()
+        ctx.set_source_rgba(*lighter(c, 0.4)); ctx.arc(bx + (i - 2.5) * r * 0.1 + r * 0.18 * math.sin(ph + 1.5), y + r * 1.0, r * 0.05, 0, 2 * math.pi); ctx.fill()
+    _blob(ctx, x, y, r * 1.0, r * 0.95, c)
+    ctx.set_source_rgba(*lighter(c, 0.3))
+    for dx, dy, rr in ((-0.45, -0.55, 0.1), (0.35, -0.65, 0.08), (0.6, -0.3, 0.06)): ctx.arc(x + dx * r, y + dy * r, rr * r, 0, 2 * math.pi); ctx.fill()
+    face(ctx, x, y + r * 0.1, r * 0.85, t, mouth=mouth, seed=seed)
+
+def turtle(ctx, x, y, r, t, mouth=0.0, seed=0, d=1):
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1)
+    sk = rgb('#9be07a'); sh = rgb('#3fae5a')
+    for fx, fy, ph in ((-0.65, 0.45, 0), (0.55, 0.5, 1.6), (-0.4, -0.35, 3.1), (0.5, -0.4, 4.4)):   # aletas
+        ctx.save(); ctx.translate(fx * r, fy * r); ctx.rotate(0.5 * math.sin(t * 2.4 + ph) + (0.6 if fx > 0 else -0.6)); ctx.scale(1, 0.45)
+        ctx.set_source_rgba(*sk); ctx.arc(0, 0, r * 0.38, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.save(); ctx.translate(r * 1.05, -r * 0.1); ball(ctx, 0, 0, r * 0.48, sk); ctx.scale(d, 1); face(ctx, 0, 0, r * 0.45, t, mouth=mouth, seed=seed); ctx.restore()
+    _blob(ctx, 0, 0, r * 1.0, r * 0.75, sh)
+    ctx.set_source_rgba(*lighter(sh, 0.35))
+    for dx, dy, rr in ((0, -0.1, 0.28), (-0.5, 0.05, 0.2), (0.5, 0.05, 0.2), (-0.25, -0.45, 0.16), (0.25, -0.45, 0.16)):
+        ctx.arc(dx * r, dy * r, rr * r, 0, 2 * math.pi); ctx.fill()
+    ctx.restore()
+
+def crab(ctx, x, y, r, t, mouth=0.0, seed=0, claw=0.0):
+    """cangrejo; claw 0..1 abre/cierra las pinzas"""
+    c = rgb('#ff6b5e'); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_line_width(r * 0.12); ctx.set_source_rgba(*darker(c, 0.1))
+    for sx in (-1, 1):
+        for i in range(3):
+            a = 0.3 + i * 0.35; ctx.move_to(x + sx * r * 0.7, y + r * 0.2 + i * r * 0.12)
+            ctx.line_to(x + sx * r * (1.25 + 0.05 * math.sin(t * 6 + i)), y + r * (0.45 + i * 0.22)); ctx.stroke()
+    for sx in (-1, 1):   # brazos y pinzas
+        ctx.set_line_width(r * 0.16); ctx.move_to(x + sx * r * 0.8, y - r * 0.1); ctx.line_to(x + sx * r * 1.15, y - r * 0.65); ctx.stroke()
+        px, py = x + sx * r * 1.2, y - r * 0.85; o = 0.25 + 0.55 * claw
+        ctx.set_source_rgba(*c); ctx.move_to(px, py); ctx.arc(px, py, r * 0.38, -math.pi / 2 + o, 1.5 * math.pi - o); ctx.close_path(); ctx.fill()
+        ctx.set_source_rgba(*darker(c, 0.1))
+    for sx in (-1, 1):   # ojitos en palitos
+        ctx.set_line_width(r * 0.08); ctx.move_to(x + sx * r * 0.3, y - r * 0.5); ctx.line_to(x + sx * r * 0.35, y - r * 0.95); ctx.stroke()
+    _blob(ctx, x, y, r * 1.0, r * 0.72, c)
+    face(ctx, x, y - r * 0.05, r * 0.8, t, mouth=mouth, seed=seed)
+
+def whale(ctx, x, y, r, t, mouth=0.0, seed=0, spout=-1.0, d=1):
+    """ballena grande y simpática; spout = segundos desde que tira agua (negativo = nada)"""
+    c = rgb('#5b8def'); ctx.save(); ctx.translate(x, y); ctx.scale(d, 1)
+    ctx.save(); ctx.translate(-r * 1.35, -r * 0.2); ctx.rotate(-0.5 + 0.15 * math.sin(t * 1.6))
+    ctx.set_source_rgba(*darker(c, 0.06))
+    for sy in (-1, 1): ctx.save(); ctx.translate(-r * 0.3, sy * r * 0.22); ctx.rotate(sy * 0.5); ctx.scale(1, 0.45); ctx.arc(0, 0, r * 0.42, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.restore()
+    _blob(ctx, 0, 0, r * 1.5, r * 0.95, c)
+    ctx.save(); ctx.translate(r * 0.1, r * 0.45); ctx.scale(1.25, 0.45); ctx.set_source_rgba(*rgb('#dbe8ff')); ctx.arc(0, 0, r * 0.95, 0, math.pi); ctx.fill(); ctx.restore()
+    ctx.save(); ctx.translate(r * 0.2, r * 0.5); ctx.rotate(0.5 + 0.2 * math.sin(t * 2)); ctx.scale(1, 0.4); ctx.set_source_rgba(*darker(c, 0.1)); ctx.arc(0, 0, r * 0.35, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.save(); ctx.scale(d, 1); face(ctx, d * r * 0.55, -r * 0.05, r * 0.65, t, mouth=mouth, seed=seed); ctx.restore()
+    if spout >= 0:
+        k = ease(spout / 0.6) * (1 - ease((spout - 2.2) / 0.8))
+        if k > 0:
+            sx0, sy0 = r * 0.2, -r * 0.9
+            for i in range(9):
+                a = -math.pi / 2 + (i - 4) * 0.22; L = r * 1.1 * k * (0.75 + 0.25 * math.sin(t * 6 + i))
+                ctx.set_source_rgba(*rgb('#bfe6ff', 0.9)); ctx.arc(sx0 + math.cos(a) * L, sy0 + math.sin(a) * L, r * 0.11, 0, 2 * math.pi); ctx.fill()
+            ctx.set_source_rgba(*rgb('#bfe6ff', 0.85)); ctx.move_to(sx0 - r * 0.08, sy0); ctx.line_to(sx0, sy0 - r * 1.0 * k); ctx.line_to(sx0 + r * 0.08, sy0); ctx.close_path(); ctx.fill()
+    ctx.restore()
+
+def leaf(ctx, x, y, s, rot=0.0, color='#3dbb5c'):
+    """hoja grande de la selva (base en x, y)"""
+    c = rgb(color); ctx.save(); ctx.translate(x, y); ctx.rotate(rot)
+    ctx.move_to(0, 0); ctx.curve_to(-s * 0.55, -s * 0.25, -s * 0.5, -s * 0.85, 0, -s * 1.15); ctx.curve_to(s * 0.5, -s * 0.85, s * 0.55, -s * 0.25, 0, 0)
+    g = cairo.LinearGradient(-s * 0.5, 0, s * 0.5, -s); g.add_color_stop_rgba(0, *darker(c, 0.1)); g.add_color_stop_rgba(1, *lighter(c, 0.2)); ctx.set_source(g); ctx.fill()
+    ctx.set_source_rgba(*lighter(c, 0.35)); ctx.set_line_width(s * 0.03); ctx.move_to(0, 0); ctx.curve_to(s * 0.04, -s * 0.4, 0, -s * 0.8, 0, -s * 1.05); ctx.stroke()
+    ctx.restore()
+
+def lion(ctx, x, y, r, t, mouth=0.0, seed=0):
+    m = rgb('#e8913a'); b = rgb('#ffcf5c')
+    shadow(ctx, x, y + r * 1.15, r)
+    for i in range(16):
+        a = i / 16 * 2 * math.pi + 0.05 * math.sin(t * 2 + i)
+        ball(ctx, x + math.cos(a) * r * 0.98, y + math.sin(a) * r * 0.98, r * 0.32, m)
+    for sx in (-1, 1): ball(ctx, x + sx * r * 0.62, y - r * 0.68, r * 0.2, b)
+    ball(ctx, x, y, r * 0.92, b)
+    face(ctx, x, y - r * 0.08, r * 0.85, t, mouth=0, seed=seed, cheeks=True)
+    ctx.set_source_rgba(*rgb('#fff1cf')); ctx.save(); ctx.translate(x, y + r * 0.28); ctx.scale(1.3, 0.8); ctx.arc(0, 0, r * 0.25, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ctx.set_source_rgba(*rgb('#8a4b2a')); ctx.move_to(x - r * 0.1, y + r * 0.13); ctx.line_to(x + r * 0.1, y + r * 0.13); ctx.line_to(x, y + r * 0.24); ctx.close_path(); ctx.fill()
+    if mouth > 0.02:
+        ctx.save(); ctx.translate(x, y + r * 0.38); ctx.scale(1, 0.5 + mouth); ctx.set_source_rgba(0.45, 0.1, 0.18, 1); ctx.arc(0, 0, r * 0.08, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+
+def monkey(ctx, x, y, r, t, mouth=0.0, seed=0, arms=0.0):
+    c = rgb('#a8714a'); p = rgb('#f6d3b0')
+    shadow(ctx, x, y + r * 1.0, r * 0.85)
+    for sx in (-1, 1):   # brazos (arms=1 arriba)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_line_width(r * 0.22); ctx.set_source_rgba(*darker(c, 0.05))
+        a = 0.6 - 2.0 * arms * (0.8 + 0.2 * math.sin(t * 5 + sx))
+        ctx.move_to(x + sx * r * 0.75, y + r * 0.2); ctx.line_to(x + sx * (r * 0.75 + r * 0.6 * math.cos(a)), y + r * 0.2 + r * 0.6 * math.sin(a)); ctx.stroke()
+        ball(ctx, x + sx * r * 0.98, y - r * 0.05, r * 0.3, c); ctx.set_source_rgba(*p); ctx.arc(x + sx * r * 0.98, y - r * 0.05, r * 0.17, 0, 2 * math.pi); ctx.fill()
+    ball(ctx, x, y, r * 0.9, c)
+    ctx.set_source_rgba(*p); ctx.save(); ctx.translate(x, y + r * 0.12); ctx.scale(1.15, 0.95); ctx.arc(0, 0, r * 0.6, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    for sx in (-1, 1): ctx.save(); ctx.translate(x + sx * r * 0.22, y - r * 0.32); ctx.scale(1, 1.1); ctx.arc(0, 0, r * 0.3, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    face(ctx, x, y - r * 0.02, r * 0.8, t, mouth=mouth, seed=seed)
+
+def elephant(ctx, x, y, r, t, mouth=0.0, seed=0, trunk=0.0):
+    """elefante; trunk 0 = trompa abajo, 1 = trompa arriba (¡pruuu!)"""
+    c = rgb('#a9b8dc')
+    shadow(ctx, x, y + r * 1.05, r)
+    for sx in (-1, 1):
+        ctx.save(); ctx.translate(x + sx * r * 0.95, y - r * 0.05); ctx.rotate(sx * 0.1 * math.sin(t * 2 + seed)); ctx.scale(0.75, 1)
+        ball(ctx, 0, 0, r * 0.65, c); ctx.set_source_rgba(*rgb('#f7c0d0')); ctx.arc(0, 0, r * 0.42, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    ball(ctx, x, y, r, c)
+    face(ctx, x, y - r * 0.15, r * 0.95, t, mouth=0, seed=seed)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_source_rgba(*darker(c, 0.04)); ctx.set_line_width(r * 0.3)
+    k = ease(trunk); sx0, sy0 = x, y + r * 0.22
+    ex, ey = x + r * (0.1 + 1.0 * k), y + r * (1.05 - 1.45 * k)
+    ctx.move_to(sx0, sy0); ctx.curve_to(x, y + r * 0.75, x + r * (0.05 + 0.85 * k), y + r * (0.9 - 0.1 * k), ex, ey); ctx.stroke()
+    ctx.set_source_rgba(*darker(c, 0.2)); ctx.arc(ex, ey, r * 0.07, 0, 2 * math.pi); ctx.fill()
+    if mouth > 0.02:
+        ctx.save(); ctx.translate(x - r * 0.28, y + r * 0.4); ctx.scale(1, 0.5 + mouth); ctx.set_source_rgba(0.45, 0.1, 0.18, 1); ctx.arc(0, 0, r * 0.08, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+
+def giraffe(ctx, x, y, r, t, mouth=0.0, seed=0, neck=1.0):
+    """jirafa: (x, y) es la cabeza; el cuello baja hasta abajo de la pantalla. neck = largo (en múltiplos de r*4)"""
+    c = rgb('#ffd35c'); sp = rgb('#e39b3c')
+    L = r * 4 * neck + 600
+    ctx.set_source_rgba(*c); rrect(ctx, x - r * 0.42, y, r * 0.84, L, r * 0.3); ctx.fill()
+    ctx.set_source_rgba(*sp)
+    for i in range(int(L / (r * 0.7)) + 1):
+        yy = y + r * 0.6 + i * r * 0.7; xx = x + (r * 0.15 if i % 2 else -r * 0.15)
+        ctx.save(); ctx.translate(xx, yy); ctx.scale(1.2, 0.8); ctx.arc(0, 0, r * 0.13, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    for sx in (-1, 1):
+        ctx.set_line_width(r * 0.1); ctx.set_source_rgba(*darker(c, 0.15)); ctx.move_to(x + sx * r * 0.3, y - r * 0.6); ctx.line_to(x + sx * r * 0.38, y - r * 1.05); ctx.stroke()
+        ball(ctx, x + sx * r * 0.38, y - r * 1.08, r * 0.12, sp)
+        ctx.save(); ctx.translate(x + sx * r * 0.85, y - r * 0.4); ctx.rotate(sx * 0.4); ctx.scale(1, 0.5); ball(ctx, 0, 0, r * 0.25, c); ctx.restore()
+    ball(ctx, x, y, r * 0.85, c)
+    ctx.set_source_rgba(*sp)
+    for dx, dy in ((-0.5, -0.45), (0.55, -0.35)): ctx.arc(x + dx * r, y + dy * r, r * 0.1, 0, 2 * math.pi); ctx.fill()
+    face(ctx, x, y - r * 0.05, r * 0.8, t, mouth=mouth, seed=seed)
+
+def parrot(ctx, x, y, r, t, mouth=0.0, seed=0, wave=0.0):
+    for i, col in enumerate(('#3a86ff', '#ffd23f', '#2ec27e')):
+        ctx.save(); ctx.translate(x - r * 0.1 + i * r * 0.1, y + r * 0.6); ctx.rotate(0.25 - i * 0.25 + 0.05 * math.sin(t * 2)); ctx.scale(0.3, 1)
+        ctx.set_source_rgba(*rgb(col)); ctx.arc(0, r * 0.6, r * 0.6, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    critter(ctx, 'pollito', x, y, r, t, mouth=mouth, color='#ff5a5f', seed=seed, wave=wave, floor=False)
+
+def bed(ctx, x, y, w, part='back', color='#ff9ec4'):
+    """cama: part='back' (respaldo y colchón, antes del personaje) o 'blanket' (frazada, después); (x, y) = centro del colchón"""
+    if part == 'back':
+        ctx.set_source_rgba(*rgb('#c98b5a')); rrect(ctx, x - w / 2 - 20, y - 260, 70, 330, 30); ctx.fill(); rrect(ctx, x + w / 2 - 50, y - 120, 70, 190, 30); ctx.fill()
+        ctx.set_source_rgba(*rgb('#ffffff')); rrect(ctx, x - w / 2 + 30, y - 40, w - 60, 90, 40); ctx.fill()
+        ctx.set_source_rgba(*rgb('#c98b5a')); rrect(ctx, x - w / 2, y + 40, w, 70, 25); ctx.fill()
+    else:
+        c = rgb(color); rrect(ctx, x - w / 2 + 50, y - 80, w - 100, 150, 50); _fill_grad(ctx, c, y - 80, y + 70)
+        ctx.set_source_rgba(1, 1, 1, 0.45)
+        for i in range(5): ctx.arc(x - w / 2 + 110 + i * (w - 220) / 4, y, 16, 0, 2 * math.pi); ctx.fill()
+
+def cup(ctx, x, y, s, color='#7cc6fe', steam=0.0, t=0):
+    c = rgb(color)
+    ctx.set_line_width(s * 0.12); ctx.set_source_rgba(*darker(c, 0.1)); ctx.arc(x + s * 0.55, y, s * 0.28, -1.3, 1.3); ctx.stroke()
+    rrect(ctx, x - s * 0.55, y - s * 0.55, s * 1.1, s * 1.1, s * 0.25); _fill_grad(ctx, c, y - s * 0.5, y + s * 0.5)
+    ctx.set_source_rgba(*rgb('#fffdf5')); ctx.save(); ctx.translate(x, y - s * 0.5); ctx.scale(1, 0.25); ctx.arc(0, 0, s * 0.5, 0, 2 * math.pi); ctx.fill(); ctx.restore()
+    shape(ctx, 'corazon', x, y + s * 0.05, s * 0.2, '#ff7aa8', faced=False)
+
+def striped_ball(ctx, x, y, r, t, c1='#ff6b6b', c2='#ffffff', spin=0.0):
+    ball(ctx, x, y, r, c1)
+    ctx.save(); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.clip()
+    ctx.translate(x, y); ctx.rotate(spin); ctx.set_source_rgba(*rgb(c2, 0.9)); ctx.rectangle(-r, -r * 0.18, 2 * r, r * 0.36); ctx.fill()
+    ctx.set_source_rgba(*rgb('#ffd23f', 0.9)); ctx.rectangle(-r * 0.18, -r, r * 0.36, 2 * r); ctx.fill()
+    ctx.restore()
+
+def corn(ctx, x, y, r):
+    ctx.save(); ctx.translate(x, y); ctx.scale(0.8, 1); ball(ctx, 0, 0, r, rgb('#ffcc33')); ctx.restore()
+
+def snowflake(ctx, x, y, r, a=1.0, color='#ffffff'):
+    ctx.set_source_rgba(*rgb(color, a)); ctx.set_line_width(r * 0.18); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(3):
+        an = i * math.pi / 3; ctx.move_to(x - r * math.cos(an), y - r * math.sin(an)); ctx.line_to(x + r * math.cos(an), y + r * math.sin(an)); ctx.stroke()
+
+def bubble_helmet(ctx, x, y, r):
+    """casco-burbuja transparente (para ir abajo del agua)"""
+    ctx.set_source_rgba(1, 1, 1, 0.16); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, 0.75); ctx.set_line_width(r * 0.04); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.stroke()
+    ctx.set_line_width(r * 0.07); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.arc(x, y, r * 0.8, math.pi * 1.1, math.pi * 1.4); ctx.stroke()
+
+def heart(ctx, x, y, r, a=1.0, color='#ff6b9a'):
+    ctx.save(); ctx.push_group(); shape(ctx, 'corazon', x, y, r, color, faced=False); ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()

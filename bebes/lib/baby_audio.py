@@ -247,3 +247,39 @@ def sfx_steps(n=3, gap=0.45, g=1.0):
     for i in range(n):
         y = soft_kick(1.0) * 1.4; s = int(i * gap * SR); o[s:s + len(y)] += y
     return reverb(o * g, 0.5, 0.12, seed=109)
+
+
+# ------------------------------------------------------------------ sonidos nuevos (2026-12-14)
+def sfx_chirp(n=1, f=2600, g=1.0):
+    """pío de pollito, suave"""
+    o = np.zeros(int((n * 0.16 + 0.3) * SR))
+    for i in range(n):
+        d = 0.11; t = _t(d); fr = f * (1 + 0.25 * np.sin(np.pi * t / d))
+        y = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.sin(np.pi * t / d) ** 2 * 0.18 * g; s = int(i * 0.16 * SR); o[s:s + len(y)] += y
+    return reverb(o, 0.4, 0.12, seed=110)
+def sfx_glug(n=2, g=1.0):
+    """glu-glu de pececito (burbujitas graves)"""
+    o = np.zeros(int((n * 0.3 + 0.5) * SR))
+    for i in range(n):
+        t = _t(0.16); y = np.sin(2 * np.pi * np.cumsum(260 + 500 * t / 0.16) / SR) * np.sin(np.pi * t / 0.16) * 0.3 * g
+        s = int(i * 0.3 * SR); o[s:s + len(y)] += y
+    return reverb(o, 0.6, 0.2, seed=111)
+def sfx_whoosh(d=1.2, g=1.0):
+    """chorro de agua de la ballena (suave)"""
+    t = _t(d); y = bp(noise(d), 800, 5000) * np.sin(np.pi * t / d) ** 1.5
+    return reverb(y * 0.35 * g, 0.8, 0.2, seed=112)
+def sfx_click(n=2, g=1.0):
+    """clic-clac del cangrejo"""
+    o = np.zeros(int((n * 0.3 + 0.3) * SR))
+    for i in range(n):
+        y = nb(0.04, 2000, 7000, 0.008, 0.6); s = int(i * 0.3 * SR); o[s:s + len(y)] += y[:len(o) - s]
+    return reverb(o * g, 0.3, 0.1, seed=113)
+def sfx_grow(up=True, g=1.0):
+    """se agranda (sube) o se achica (baja), dulce"""
+    t = _t(0.7); f = (300 + 600 * (t / 0.7)) if up else (900 - 600 * (t / 0.7))
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.7) * 0.22
+    return reverb(y * g, 0.6, 0.2, seed=114)
+def env_bed(x, pts):
+    """multiplica una base por una envolvente de puntos (seg, ganancia) con transiciones lineales"""
+    n = len(x); tt = np.arange(n) / SR; ts, gs = zip(*pts); e = np.interp(tt, ts, gs)
+    return x * (e[:, None] if x.ndim == 2 else e)
